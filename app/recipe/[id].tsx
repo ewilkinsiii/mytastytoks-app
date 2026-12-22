@@ -1,0 +1,111 @@
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+
+import { Pill } from '@/components/pill';
+import { RecipeThumb } from '@/components/recipe-thumb';
+import { SaveButton } from '@/components/save-button';
+import { useAsync } from '@/hooks/use-async';
+import { getRecipe } from '@/lib/content';
+
+export default function RecipeScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data: recipe, loading } = useAsync(() => getRecipe(id), [id]);
+
+  if (loading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white dark:bg-neutral-950">
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  if (!recipe) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white dark:bg-neutral-950">
+        <Text className="text-neutral-500">That recipe could not be found.</Text>
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          title: recipe.title,
+          headerBackTitle: 'Back',
+          headerRight: () => <SaveButton id={recipe.id} />,
+        }}
+      />
+
+      <ScrollView
+        className="flex-1 bg-white dark:bg-neutral-950"
+        contentContainerStyle={{ paddingBottom: 40 }}>
+        <RecipeThumb recipe={recipe} height={260} rounded={false} />
+
+        <View className="px-4 pt-5">
+          <Text className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">
+            {recipe.title}
+          </Text>
+          <Text className="mt-1 text-base text-neutral-500 dark:text-neutral-400">
+            {recipe.blurb}
+          </Text>
+
+          <View className="mt-4 flex-row flex-wrap gap-2">
+            <Pill label={`${recipe.minutes} min`} glyph="⏱️" />
+            <Pill label={`Serves ${recipe.servings}`} />
+            <Pill label={recipe.difficulty} />
+          </View>
+
+          <Link href={{ pathname: '/cook/[id]', params: { id: recipe.id } }} asChild>
+            <Pressable
+              accessibilityRole="button"
+              className="mt-6 items-center rounded-xl bg-brand py-4 active:opacity-80">
+              <Text className="text-base font-semibold text-white">
+                Start cooking · {recipe.steps.length} steps
+              </Text>
+            </Pressable>
+          </Link>
+
+          <Heading>Ingredients</Heading>
+          {recipe.ingredients.map((ing, i) => (
+            <View
+              key={`${ing.item}-${i}`}
+              className="flex-row border-b border-neutral-100 py-2.5 dark:border-neutral-800">
+              <Text className="w-24 text-base font-medium text-neutral-900 dark:text-neutral-50">
+                {ing.quantity || '—'}
+              </Text>
+              <Text className="flex-1 text-base text-neutral-600 dark:text-neutral-300">
+                {ing.item}
+              </Text>
+            </View>
+          ))}
+
+          <Heading>Method</Heading>
+          {recipe.steps.map((step, i) => (
+            <View key={i} className="mb-5 flex-row">
+              <Text className="w-8 text-base font-bold text-brand">{i + 1}</Text>
+              <View className="flex-1">
+                <Text className="text-base leading-6 text-neutral-800 dark:text-neutral-200">
+                  {step.text}
+                </Text>
+                {step.timerSeconds ? (
+                  <Text className="mt-1 text-xs text-neutral-400">
+                    ⏱️ {Math.round(step.timerSeconds / 60)} min
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </>
+  );
+}
+
+function Heading({ children }: { children: React.ReactNode }) {
+  return (
+    <Text className="mb-2 mt-8 text-lg font-bold text-neutral-900 dark:text-neutral-50">
+      {children}
+    </Text>
+  );
+}

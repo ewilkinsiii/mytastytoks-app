@@ -1,0 +1,219 @@
+[
+  {
+    "id": "garlic-butter-smash-potatoes",
+    "title": "Garlic butter smash potatoes",
+    "blurb": "Boiled, flattened, roasted hard. Crunchy edges, fluffy middles.",
+    "tags": ["side", "vegetarian", "under-an-hour"],
+    "minutes": 55,
+    "servings": 4,
+    "difficulty": "easy",
+    "ingredients": [
+      { "quantity": "900 g", "item": "baby potatoes, skin on" },
+      { "quantity": "3 tbsp", "item": "butter, melted" },
+      { "quantity": "2 tbsp", "item": "olive oil" },
+      { "quantity": "4", "item": "garlic cloves, finely grated" },
+      { "quantity": "", "item": "salt and black pepper" },
+      { "quantity": "2 tbsp", "item": "parsley, chopped" }
+    ],
+    "steps": [
+      { "text": "Put the potatoes in a large pan, cover with cold salted water and bring to a boil.", "timerSeconds": 600 },
+      { "text": "Simmer until a knife slides in with no resistance, then drain and leave to steam dry for 5 minutes.", "timerSeconds": 300 },
+      { "text": "Heat the oven to 220C fan. Spread the potatoes on a tray with plenty of space between them." },
+      { "text": "Press each one flat with the base of a glass until it cracks but holds together." },
+      { "text": "Mix the butter, oil and garlic. Spoon it over the potatoes and season well." },
+      { "text": "Roast until the edges are deep brown and brittle.", "timerSeconds": 1800 },
+      { "text": "Scatter with parsley and serve straight from the tray." }
+    ]
+  },
+  {
+    "id": "one-pan-lemon-chicken-orzo",
+    "title": "One-pan lemon chicken orzo",
+    "blurb": "Everything cooks in one pan. The orzo drinks the chicken fat.",
+    "tags": ["dinner", "one-pan", "under-an-hour"],
+    "minutes": 40,
+    "servings": 4,
+    "difficulty": "easy",
+    "ingredients": [
+      { "quantity": "6", "item": "boneless chicken thighs, skin on" },
+      { "quantity": "300 g", "item": "orzo" },
+      { "quantity": "750 ml", "item": "hot chicken stock" },
+      { "quantity": "1", "item": "onion, finely chopped" },
+      { "quantity": "3", "item": "garlic cloves, sliced" },
+      { "quantity": "1", "item": "lemon, zest and juice" },
+      { "quantity": "100 g", "item": "spinach" },
+      { "quantity": "2 tbsp", "item": "olive oil" },
+      { "quantity": "", "item": "salt and black pepper" }
+    ],
+    "steps": [
+      { "text": "Season the chicken hard on both sides. Heat the oil in a wide ovenproof pan over medium-high." },
+      { "text": "Lay the thighs in skin side down and leave them alone until the skin is golden and releases.", "timerSeconds": 480 },
+      { "text": "Turn them, cook one more minute, then lift onto a plate.", "timerSeconds": 60 },
+      { "text": "Drop the heat to medium. Soften the onion in the chicken fat, then add the garlic for a minute.", "timerSeconds": 360 },
+      { "text": "Stir in the orzo and toast it for a minute, then pour in the stock and lemon juice." },
+      { "text": "Sit the chicken back on top, skin above the liquid. Simmer uncovered until the orzo is tender.", "timerSeconds": 900 },
+      { "text": "Fold the spinach through the orzo around the chicken and let it wilt." },
+      { "text": "Finish with the lemon zest and a good grind of pepper." }
+    ]
+  },
+  {
+    "id": "chili-crisp-eggs",
+    "title": "Chili crisp scrambled eggs",
+    "blurb": "Low heat, constant stirring, and a spoon of chili crisp at the end.",
+    "tags": ["breakfast", "vegetarian", "15-minutes"],
+    "minutes": 10,
+    "servings": 2,
+    "difficulty": "easy",
+    "ingredients": [
+      { "quantity": "5", "item": "eggs" },
+      { "quantity": "1 tbsp", "item": "butter" },
+      { "quantity": "2 tsp", "item": "chili crisp, plus more to serve" },
+      { "quantity": "2", "item": "spring onions, thinly sliced" },
+      { "quantity": "", "item": "salt" },
+      { "quantity": "2 slices", "item": "sourdough, toasted" }
+    ],
+    "steps": [
+      { "text": "Beat the eggs with a pinch of salt until completely uniform, with no streaks of white left." },
+      { "text": "Melt the butter in a non-stick pan over low heat. Low is the whole trick here." },
+      { "text": "Pour in the eggs and stir slowly and constantly with a spatula, scraping the base.", "timerSeconds": 300 },
+      { "text": "Pull the pan off the heat while the eggs still look slightly underdone. They carry on cooking." },
+      { "text": "Pile onto the toast, spoon over the chili crisp and scatter the spring onions." }
+    ]
+  },
+  {
+    "id": "15-minute-peanut-noodles",
+    "title": "15-minute peanut noodles",
+    "blurb": "Sauce in a bowl, noodles in the pan, done before the kettle cools.",
+    "tags": ["dinner", "vegetarian", "15-minutes"],
+    "minutes": 15,
+    "servings": 2,
+    "difficulty": "easy",
+    "ingredients": [
+      { "quantity": "200 g", "item": "dried wheat noodles" },
+      { "quantity": "3 tbsp", "item": "smooth peanut butter" },
+      { "quantity": "2 tbsp", "item": "soy sauce" },
+      { "quantity": "1 tbsp", "item": "rice vinegar" },
+      { "quantity": "2 tsp", "item": "honey or maple syrup" },
+      { "quantity": "1", "item": "garlic clove, grated" },
+      { "quantity": "1 tsp", "item": "chili flakes" },
+      { "quantity": "1", "item": "cucumber, cut into matchsticks" },
+      { "quantity": "2 tbsp", "item": "roasted peanuts, crushed" }
+    ],
+    "steps": [
+      { "text": "Boil the noodles according to the packet, keeping a mug of the cooking water back.", "timerSeconds": 300 },
+      { "text": "While they cook, whisk the peanut butter, soy, vinegar, honey, garlic and chili flakes in a large bowl." },
+      { "text": "Loosen the sauce with the hot noodle water, a spoon at a time, until it pours like cream." },
+      { "text": "Drain the noodles and toss them through the sauce while still steaming." },
+      { "text": "Top with the cucumber and crushed peanuts." }
+    ]
+  },
+  {
+    "id": "brown-butter-banana-bread",
+    "title": "Brown butter banana bread",
+    "blurb": "Browning the butter first is four extra minutes and the whole difference.",
+    "tags": ["baking", "vegetarian"],
+    "minutes": 80,
+    "servings": 10,
+    "difficulty": "medium",
+    "ingredients": [
+      { "quantity": "115 g", "item": "butter" },
+      { "quantity": "3", "item": "very ripe bananas, mashed" },
+      { "quantity": "150 g", "item": "light brown sugar" },
+      { "quantity": "2", "item": "eggs" },
+      { "quantity": "1 tsp", "item": "vanilla extract" },
+      { "quantity": "200 g", "item": "plain flour" },
+      { "quantity": "1 tsp", "item": "bicarbonate of soda" },
+      { "quantity": "1/2 tsp", "item": "fine salt" },
+      { "quantity": "1 tsp", "item": "ground cinnamon" }
+    ],
+    "steps": [
+      { "text": "Heat the oven to 170C fan and line a 900 g loaf tin." },
+      { "text": "Melt the butter in a light-coloured pan and keep cooking it, swirling, until it smells nutty and the solids are brown.", "timerSeconds": 300 },
+      { "text": "Pour it into a large bowl, scraping in every brown fleck, and let it cool for 5 minutes.", "timerSeconds": 300 },
+      { "text": "Whisk in the sugar, then the eggs one at a time, then the bananas and vanilla." },
+      { "text": "Fold in the flour, bicarb, salt and cinnamon until no dry flour is left. Stop there." },
+      { "text": "Scrape into the tin and bake until a skewer comes out with a few damp crumbs.", "timerSeconds": 3300 },
+      { "text": "Cool in the tin for 15 minutes, then turn out onto a rack.", "timerSeconds": 900 }
+    ]
+  },
+  {
+    "id": "charred-broccoli-tahini",
+    "title": "Charred broccoli with tahini",
+    "blurb": "Get the pan properly hot and leave the broccoli alone until it blackens.",
+    "tags": ["side", "vegetarian", "15-minutes"],
+    "minutes": 20,
+    "servings": 4,
+    "difficulty": "easy",
+    "ingredients": [
+      { "quantity": "2 heads", "item": "broccoli, cut into flat-sided florets" },
+      { "quantity": "2 tbsp", "item": "olive oil" },
+      { "quantity": "3 tbsp", "item": "tahini" },
+      { "quantity": "1", "item": "lemon, juiced" },
+      { "quantity": "1", "item": "garlic clove, grated" },
+      { "quantity": "3 tbsp", "item": "cold water" },
+      { "quantity": "1 tbsp", "item": "sesame seeds, toasted" },
+      { "quantity": "", "item": "salt" }
+    ],
+    "steps": [
+      { "text": "Whisk the tahini, lemon juice, garlic and a pinch of salt. Add the water slowly until it is pourable." },
+      { "text": "Heat a dry heavy pan over high until it is almost smoking." },
+      { "text": "Toss the broccoli with the oil and salt, then lay it cut side down in a single layer." },
+      { "text": "Leave it completely untouched until the flat sides are blackened in patches.", "timerSeconds": 300 },
+      { "text": "Toss once and cook another two minutes, until the stems give to a knife but still have bite.", "timerSeconds": 120 },
+      { "text": "Spread the tahini on a plate, pile the broccoli on top and scatter the sesame seeds." }
+    ]
+  },
+  {
+    "id": "cinnamon-overnight-oats",
+    "title": "Cinnamon overnight oats",
+    "blurb": "Five minutes tonight, breakfast handled tomorrow.",
+    "tags": ["breakfast", "vegetarian", "no-cook"],
+    "minutes": 5,
+    "servings": 1,
+    "difficulty": "easy",
+    "ingredients": [
+      { "quantity": "50 g", "item": "rolled oats" },
+      { "quantity": "120 ml", "item": "milk of your choice" },
+      { "quantity": "60 g", "item": "yoghurt" },
+      { "quantity": "1 tbsp", "item": "maple syrup" },
+      { "quantity": "1/2 tsp", "item": "ground cinnamon" },
+      { "quantity": "1 tbsp", "item": "chia seeds" },
+      { "quantity": "", "item": "pinch of salt" }
+    ],
+    "steps": [
+      { "text": "Put everything in a jar with a lid." },
+      { "text": "Shake it hard until the chia seeds are evenly spread and nothing is clumped at the bottom." },
+      { "text": "Refrigerate overnight, or at least six hours." },
+      { "text": "Loosen with a splash of milk in the morning and top with whatever fruit you have." }
+    ]
+  },
+  {
+    "id": "sheet-pan-steak-fajitas",
+    "title": "Sheet-pan steak fajitas",
+    "blurb": "Grill setting, one tray, and the peppers go in before the steak.",
+    "tags": ["dinner", "one-pan", "under-an-hour"],
+    "minutes": 35,
+    "servings": 4,
+    "difficulty": "medium",
+    "ingredients": [
+      { "quantity": "600 g", "item": "flank or skirt steak" },
+      { "quantity": "3", "item": "bell peppers, sliced" },
+      { "quantity": "1", "item": "red onion, sliced thick" },
+      { "quantity": "2 tbsp", "item": "neutral oil" },
+      { "quantity": "2 tsp", "item": "ground cumin" },
+      { "quantity": "2 tsp", "item": "smoked paprika" },
+      { "quantity": "1 tsp", "item": "garlic powder" },
+      { "quantity": "1", "item": "lime, juiced" },
+      { "quantity": "8", "item": "tortillas, warmed" },
+      { "quantity": "", "item": "salt and black pepper" }
+    ],
+    "steps": [
+      { "text": "Take the steak out of the fridge and salt it on both sides. Leave it on the counter.", "timerSeconds": 1200 },
+      { "text": "Heat the grill to its highest setting with a rack near the top." },
+      { "text": "Toss the peppers and onion with half the oil and half the spices. Spread them on a tray and grill until softening and blistered at the edges.", "timerSeconds": 600 },
+      { "text": "Rub the steak with the rest of the oil and spices. Push the vegetables aside and lay it on the hot tray." },
+      { "text": "Grill for 4 minutes a side for medium-rare on a thick cut, less on a thin one.", "timerSeconds": 480 },
+      { "text": "Rest the steak on a board for 10 minutes. This is not optional with flank.", "timerSeconds": 600 },
+      { "text": "Slice thinly against the grain, squeeze over the lime and pile into the tortillas with the peppers." }
+    ]
+  }
+]
