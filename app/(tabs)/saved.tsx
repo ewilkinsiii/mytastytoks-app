@@ -3,17 +3,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
 import { RecipeCard } from '@/components/recipe-card';
-import { useAsync } from '@/hooks/use-async';
-import { getRecipes } from '@/lib/content';
-import { useSavedIds } from '@/lib/saved';
+import { USING_SAMPLE_CONTENT } from '@/lib/content';
+import { useSavedRecipes } from '@/lib/saved';
 
 export default function SavedScreen() {
   const insets = useSafeAreaInsets();
-  const { ids, loading: idsLoading } = useSavedIds();
-  const { data, loading } = useAsync(() => getRecipes(ids), [ids.join(',')]);
-
-  const recipes = data ?? [];
-  const busy = idsLoading || loading;
+  const { recipes, loading: busy, error } = useSavedRecipes();
 
   return (
     <View className="flex-1 bg-white dark:bg-neutral-950">
@@ -33,11 +28,17 @@ export default function SavedScreen() {
           </Text>
         }
         ListEmptyComponent={
-          busy ? undefined : (
+          busy ? undefined : error ? (
+            <EmptyState glyph="⚠️" title="Could not load your bookmarks" body={error.message} />
+          ) : (
             <EmptyState
               glyph="🔖"
               title="Nothing saved yet"
-              body="Tap the bookmark on any recipe and it will wait for you here."
+              body={
+                USING_SAMPLE_CONTENT
+                  ? 'Tap the bookmark on any recipe and it will wait for you here.'
+                  : 'Bookmark a recipe here or on the website and it shows up in both.'
+              }
             />
           )
         }

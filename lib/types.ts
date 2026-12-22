@@ -28,10 +28,10 @@ export type Recipe = {
   blurb: string;
   /** Lowercase slugs, e.g. ["dinner", "30-minutes", "vegetarian"]. */
   tags: string[];
-  /** Total hands-on + waiting time, in minutes. */
-  minutes: number;
-  servings: number;
-  difficulty: Difficulty;
+  /** Total hands-on + waiting time, in minutes. Absent when the source has none. */
+  minutes?: number;
+  servings?: number;
+  difficulty?: Difficulty;
   ingredients: Ingredient[];
   steps: Step[];
   /** Optional remote media. Absent until a real content source is wired up. */

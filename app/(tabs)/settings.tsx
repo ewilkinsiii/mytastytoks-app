@@ -1,4 +1,7 @@
+import { useAuth, useUser } from '@clerk/expo';
 import Constants from 'expo-constants';
+
+import { DeleteAccountRow } from '@/components/delete-account-row';
 import { Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
@@ -40,10 +43,7 @@ export default function SettingsScreen() {
         </Note>
       </Section>
 
-      <Section title="Account">
-        <Row label="Sign in" hint="Not built yet — phase 3" />
-        <Row label="Delete account" hint="Required by App Store guideline 5.1.1(v)" />
-      </Section>
+      <AccountSection />
 
       <Section title="About">
         <Row label="Version" hint={Constants.expoConfig?.version ?? '1.0.0'} />
@@ -56,6 +56,50 @@ export default function SettingsScreen() {
         </Pressable>
       </Section>
     </ScrollView>
+  );
+}
+
+// Build-time constant, so the branch below never changes between renders.
+const CLERK_ENABLED = Boolean(process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+/**
+ * Clerk's hooks throw when no ClerkProvider is mounted, which is the case when
+ * the app runs on bundled sample recipes. Pick the component, never the hook.
+ */
+function AccountSection() {
+  return CLERK_ENABLED ? <ClerkAccountSection /> : <SampleAccountSection />;
+}
+
+function SampleAccountSection() {
+  return (
+    <Section title="Account">
+      <Row label="Signed out" hint="Running on sample recipes" />
+    </Section>
+  );
+}
+
+function ClerkAccountSection() {
+  const { user } = useUser();
+  const { isSignedIn, signOut } = useAuth();
+
+  if (!isSignedIn) {
+    return (
+      <Section title="Account">
+        <Row label="Signed out" hint="Not connected" />
+      </Section>
+    );
+  }
+
+  return (
+    <Section title="Account">
+      <Row label="Signed in as" hint={user?.primaryEmailAddress?.emailAddress ?? '—'} />
+      <Pressable onPress={() => signOut()} accessibilityRole="button">
+        <View className="border-b border-neutral-100 px-4 py-3 dark:border-neutral-800">
+          <Text className="text-base text-brand">Sign out</Text>
+        </View>
+      </Pressable>
+      <DeleteAccountRow />
+    </Section>
   );
 }
 

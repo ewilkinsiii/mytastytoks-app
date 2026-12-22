@@ -51,9 +51,9 @@ export default function RecipeScreen() {
           </Text>
 
           <View className="mt-4 flex-row flex-wrap gap-2">
-            <Pill label={`${recipe.minutes} min`} glyph="⏱️" />
-            <Pill label={`Serves ${recipe.servings}`} />
-            <Pill label={recipe.difficulty} />
+            {recipe.minutes ? <Pill label={`${recipe.minutes} min`} glyph="⏱️" /> : null}
+            {recipe.servings ? <Pill label={`Serves ${recipe.servings}`} /> : null}
+            {recipe.difficulty ? <Pill label={recipe.difficulty} /> : null}
           </View>
 
           <Link href={{ pathname: '/cook/[id]', params: { id: recipe.id } }} asChild>
