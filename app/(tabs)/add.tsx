@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Field } from '@/components/field';
-import { LineList } from '@/components/line-list';
+import { RecipeForm } from '@/components/recipe-form';
 import { TogglePill } from '@/components/pill';
 import {
   ApiError,
@@ -23,9 +23,6 @@ import {
   type CategorySlug,
 } from '@/lib/content';
 import { bumpContent } from '@/lib/revalidate';
-import type { Difficulty } from '@/lib/types';
-
-const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
 
 export default function AddScreen() {
   const insets = useSafeAreaInsets();
@@ -135,132 +132,17 @@ function TikTokForm() {
 
 function ManualForm() {
   const router = useRouter();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<CategorySlug | undefined>();
-  const [difficulty, setDifficulty] = useState<Difficulty | undefined>();
-  const [cookTime, setCookTime] = useState('');
-  const [servings, setServings] = useState('');
-  const [ingredients, setIngredients] = useState<string[]>(['']);
-  const [instructions, setInstructions] = useState<string[]>(['']);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const cleanIngredients = ingredients.map((v) => v.trim()).filter(Boolean);
-  const cleanInstructions = instructions.map((v) => v.trim()).filter(Boolean);
-  const ready =
-    title.trim().length > 0 &&
-    Boolean(category) &&
-    cleanIngredients.length > 0 &&
-    cleanInstructions.length > 0;
-
-  async function submit() {
-    if (busy || !ready || !category) return;
-    setBusy(true);
-    setError(null);
-
-    try {
-      const recipe = await createRecipe({
-        title,
-        description,
-        category,
-        ingredients: cleanIngredients,
-        instructions: cleanInstructions,
-        cookTime: Number(cookTime) || undefined,
-        servings: Number(servings) || undefined,
-        difficulty,
-      });
-      bumpContent();
-      router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } });
-    } catch (e) {
-      setError(describe(e));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
-    <View>
-      <Field label="Title" value={title} onChangeText={setTitle} placeholder="Garlic butter noodles" />
-      <Field
-        label="Description (optional)"
-        value={description}
-        onChangeText={setDescription}
-        placeholder="One line on what makes it good"
-        multiline
-      />
-
-      <CategoryPicker value={category} onChange={setCategory} label="Category" />
-
-      <View className="mt-4 flex-row gap-3">
-        <View className="flex-1">
-          <Field
-            label="Cook time (min)"
-            value={cookTime}
-            onChangeText={setCookTime}
-            placeholder="25"
-            keyboardType="number-pad"
-          />
-        </View>
-        <View className="flex-1">
-          <Field
-            label="Servings"
-            value={servings}
-            onChangeText={setServings}
-            placeholder="4"
-            keyboardType="number-pad"
-          />
-        </View>
-      </View>
-
-      <View className="mt-4">
-        <Text className="mb-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300">
-          Difficulty (optional)
-        </Text>
-        <View className="flex-row gap-2">
-          {DIFFICULTIES.map((d) => (
-            <TogglePill
-              key={d}
-              label={d}
-              active={difficulty === d}
-              onPress={() => setDifficulty(difficulty === d ? undefined : d)}
-            />
-          ))}
-        </View>
-      </View>
-
-      <LineList
-        label="Ingredients"
-        values={ingredients}
-        onChange={setIngredients}
-        placeholder="200 g plain flour"
-        addLabel="+ Add ingredient"
-      />
-
-      <LineList
-        label="Method"
-        values={instructions}
-        onChange={setInstructions}
-        placeholder="Describe one step"
-        addLabel="+ Add step"
-      />
-
-      <Submit
-        label="Save recipe"
-        busyLabel="Saving…"
-        busy={busy}
-        disabled={!ready}
-        onPress={submit}
-      />
-
-      {!ready ? (
-        <Text className="mt-3 text-center text-xs text-neutral-400">
-          A title, a category, one ingredient and one step are required.
-        </Text>
-      ) : null}
-
-      <ErrorText error={error} />
-    </View>
+    <RecipeForm
+      submitLabel="Save recipe"
+      busyLabel="Saving…"
+      onSubmit={async (values) => {
+        const recipe = await createRecipe(values);
+        bumpContent();
+        router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } });
+      }}
+    />
   );
 }
 

@@ -33,7 +33,16 @@ export default function RecipeScreen() {
         options={{
           title: recipe.title,
           headerBackTitle: 'Back',
-          headerRight: () => <SaveButton id={recipe.id} />,
+          headerRight: () => (
+            <View className="flex-row items-center gap-4">
+              <Link
+                href={{ pathname: '/recipe/edit/[id]', params: { id: recipe.id } }}
+                accessibilityLabel="Edit recipe">
+                <Text className="text-base text-brand">Edit</Text>
+              </Link>
+              <SaveButton id={recipe.id} />
+            </View>
+          ),
         }}
       />
 

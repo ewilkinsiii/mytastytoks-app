@@ -14,7 +14,7 @@
 
 import seed from '@/data/recipes.json';
 import type { ApiRecipe } from '@/lib/api-types';
-import type { Category, Difficulty, Recipe } from '@/lib/types';
+import type { Category, Difficulty, Ingredient, Recipe } from '@/lib/types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 
@@ -175,6 +175,70 @@ export async function extractRecipeFromTikTok(
     ...(category ? { category } : {}),
   });
   return toRecipe(row);
+}
+
+/**
+ * Updates a recipe the user owns.
+ *
+ * PATCH /api/recipes/:id is multipart/form-data (multer's upload.single),
+ * NOT JSON: arrays go as JSON strings and everything else as plain fields.
+ *
+ * The handler guards each field with `if (req.body.x)`, so an empty string is
+ * ignored rather than clearing the column. Omitted fields are left alone.
+ */
+export async function updateRecipe(id: string, patch: Partial<NewRecipeInput>): Promise<Recipe> {
+  if (!API_URL) throw new Error('updateRecipe requires EXPO_PUBLIC_API_URL');
+
+  const form = new FormData();
+  if (patch.title) form.append('title', patch.title.trim());
+  if (patch.description) form.append('description', patch.description.trim());
+  if (patch.category) form.append('category', patch.category);
+  if (patch.difficulty) form.append('difficulty', patch.difficulty);
+  if (patch.cookTime && patch.cookTime > 0) form.append('cookTime', String(patch.cookTime));
+  if (patch.servings && patch.servings > 0) form.append('servings', String(patch.servings));
+  if (patch.ingredients) form.append('ingredients', JSON.stringify(patch.ingredients));
+  if (patch.instructions) form.append('instructions', JSON.stringify(patch.instructions));
+  if (patch.tags) form.append('tags', JSON.stringify(patch.tags));
+
+  const token = getToken ? await getToken() : null;
+  const res = await fetch(`${API_URL}/recipes/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    // No Content-Type: fetch sets it with the multipart boundary.
+    headers: {
+      Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: form,
+  });
+
+  if (res.status === 401) throw new NotAuthorizedError();
+  if (res.status === 404) throw new ApiError('That recipe is no longer yours to edit.', 404);
+  if (!res.ok) throw new ApiError(`Update failed (${res.status}).`, res.status);
+
+  return toRecipe((await res.json()) as ApiRecipe);
+}
+
+/** Permanently deletes one of the user's recipes. */
+export async function deleteRecipe(id: string): Promise<void> {
+  if (!API_URL) throw new Error('deleteRecipe requires EXPO_PUBLIC_API_URL');
+
+  const token = getToken ? await getToken() : null;
+  const res = await fetch(`${API_URL}/recipes/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: {
+      Accept: 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+
+  if (res.status === 401) throw new NotAuthorizedError();
+  if (res.status === 404) throw new ApiError('That recipe no longer exists.', 404);
+  if (!res.ok && res.status !== 204) throw new ApiError(`Delete failed (${res.status}).`, res.status);
+}
+
+/** Rejoins a parsed ingredient into the single line the API stores. */
+export function ingredientToLine(i: Ingredient): string {
+  return `${i.quantity} ${i.item}`.trim();
 }
 
 export async function listRecipes(): Promise<Recipe[]> {
