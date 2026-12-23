@@ -41,6 +41,12 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MyTastyToks uses your photos so you can put a picture on a recipe."
+        }
       ]
     ],
     "experiments": {

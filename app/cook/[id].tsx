@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAsync } from '@/hooks/use-async';
+import { useContentVersion } from '@/lib/revalidate';
 import { getRecipe } from '@/lib/content';
 
 /**
@@ -18,7 +19,8 @@ export default function CookScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { data: recipe, loading } = useAsync(() => getRecipe(id), [id]);
+  const version = useContentVersion();
+  const { data: recipe, loading } = useAsync(() => getRecipe(id), [id, version]);
   const [index, setIndex] = useState(0);
 
   useKeepAwake();

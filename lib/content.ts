@@ -14,6 +14,7 @@
 
 import seed from '@/data/recipes.json';
 import type { ApiRecipe } from '@/lib/api-types';
+import { appendImage, type PickedImage } from '@/lib/image';
 import type { Category, Difficulty, Ingredient, Recipe } from '@/lib/types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -186,7 +187,11 @@ export async function extractRecipeFromTikTok(
  * The handler guards each field with `if (req.body.x)`, so an empty string is
  * ignored rather than clearing the column. Omitted fields are left alone.
  */
-export async function updateRecipe(id: string, patch: Partial<NewRecipeInput>): Promise<Recipe> {
+export async function updateRecipe(
+  id: string,
+  patch: Partial<NewRecipeInput>,
+  image?: PickedImage,
+): Promise<Recipe> {
   if (!API_URL) throw new Error('updateRecipe requires EXPO_PUBLIC_API_URL');
 
   const form = new FormData();
@@ -199,6 +204,7 @@ export async function updateRecipe(id: string, patch: Partial<NewRecipeInput>): 
   if (patch.ingredients) form.append('ingredients', JSON.stringify(patch.ingredients));
   if (patch.instructions) form.append('instructions', JSON.stringify(patch.instructions));
   if (patch.tags) form.append('tags', JSON.stringify(patch.tags));
+  if (image) await appendImage(form, image);
 
   const token = getToken ? await getToken() : null;
   const res = await fetch(`${API_URL}/recipes/${encodeURIComponent(id)}`, {
@@ -213,7 +219,12 @@ export async function updateRecipe(id: string, patch: Partial<NewRecipeInput>): 
 
   if (res.status === 401) throw new NotAuthorizedError();
   if (res.status === 404) throw new ApiError('That recipe is no longer yours to edit.', 404);
-  if (!res.ok) throw new ApiError(`Update failed (${res.status}).`, res.status);
+  if (!res.ok) {
+    // multer rejects an oversized or wrong-typed file before the handler runs,
+    // and the route turns that into a bare 500.
+    const detail = image ? ' The picture may be too large or an unsupported type.' : '';
+    throw new ApiError(`Update failed (${res.status}).${detail}`, res.status);
+  }
 
   return toRecipe((await res.json()) as ApiRecipe);
 }
