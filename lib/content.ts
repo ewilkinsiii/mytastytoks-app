@@ -23,6 +23,32 @@ export const USING_SAMPLE_CONTENT = !API_URL;
 
 const SEED = seed as Recipe[];
 
+/** The categories insertRecipeSchema accepts. Anything else is rejected. */
+export const CATEGORIES = [
+  'breakfast',
+  'lunch',
+  'dinner',
+  'snack',
+  'dessert',
+  'sauce',
+  'drinks',
+  'soups',
+] as const;
+
+export type CategorySlug = (typeof CATEGORIES)[number];
+
+/** Carries the API's own status and error code through to the UI. */
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
 /** Thrown when the API rejects the session, so screens can prompt a re-sign-in. */
 export class NotAuthorizedError extends Error {
   constructor(message = 'Your session has expired. Sign in again.') {
@@ -71,6 +97,84 @@ async function fromApi<T>(path: string, params?: Record<string, string | undefin
   }
 
   return (await res.json()) as T;
+}
+
+async function postApi<T>(path: string, body: unknown): Promise<T> {
+  if (!API_URL) throw new Error(`${path} requires EXPO_PUBLIC_API_URL`);
+
+  const token = getToken ? await getToken() : null;
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (res.status === 401) throw new NotAuthorizedError();
+
+  let payload: { message?: string; code?: string } | null = null;
+  try {
+    payload = await res.clone().json();
+  } catch {
+    payload = null;
+  }
+
+  if (!res.ok) {
+    throw new ApiError(payload?.message ?? `${path} returned ${res.status}`, res.status, payload?.code);
+  }
+
+  return (await res.json()) as T;
+}
+
+/** What the manual form collects. Mirrors insertRecipeSchema's required fields. */
+export type NewRecipeInput = {
+  title: string;
+  description?: string;
+  category: CategorySlug;
+  ingredients: string[];
+  instructions: string[];
+  cookTime?: number;
+  servings?: number;
+  difficulty?: Difficulty;
+  tags?: string[];
+};
+
+/** Creates a recipe the user typed in themselves. */
+export async function createRecipe(input: NewRecipeInput): Promise<Recipe> {
+  const row = await postApi<ApiRecipe>('/recipes', {
+    title: input.title.trim(),
+    description: input.description?.trim() || undefined,
+    category: input.category,
+    ingredients: input.ingredients,
+    instructions: input.instructions,
+    // The schema rejects 0 and treats absent as "unknown".
+    cookTime: input.cookTime && input.cookTime > 0 ? input.cookTime : undefined,
+    servings: input.servings && input.servings > 0 ? input.servings : undefined,
+    difficulty: input.difficulty,
+    tags: input.tags ?? [],
+    aiGenerated: false,
+  });
+  return toRecipe(row);
+}
+
+/**
+ * Pulls a recipe out of a TikTok video with the server's AI extraction.
+ *
+ * Slow: the server downloads and transcribes the video. The API returns the
+ * existing recipe unchanged if this user has already extracted that video.
+ */
+export async function extractRecipeFromTikTok(
+  tiktokUrl: string,
+  category?: CategorySlug,
+): Promise<Recipe> {
+  const row = await postApi<ApiRecipe>('/recipes/extract', {
+    tiktokUrl: tiktokUrl.trim(),
+    ...(category ? { category } : {}),
+  });
+  return toRecipe(row);
 }
 
 export async function listRecipes(): Promise<Recipe[]> {

@@ -61,7 +61,7 @@ export default function RecipeScreen() {
               accessibilityRole="button"
               className="mt-6 items-center rounded-xl bg-brand py-4 active:opacity-80">
               <Text className="text-base font-semibold text-white">
-                Start cooking · {recipe.steps.length} steps
+                Start cooking · {recipe.steps.length} {recipe.steps.length === 1 ? 'step' : 'steps'}
               </Text>
             </Pressable>
           </Link>

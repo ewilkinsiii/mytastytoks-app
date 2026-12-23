@@ -21,18 +21,18 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Feed',
+          title: 'Recipes',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'restaurant' : 'restaurant-outline'} size={24} style={{ color }} />
           ),
         }}
       />
       <Tabs.Screen
-        name="search"
+        name="add"
         options={{
-          title: 'Search',
+          title: 'Add',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons name={focused ? 'search' : 'search-outline'} size={24} style={{ color }} />
+            <Ionicons name={focused ? 'add-circle' : 'add-circle-outline'} size={26} style={{ color }} />
           ),
         }}
       />
