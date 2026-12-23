@@ -2,6 +2,7 @@ import { useAuth, useUser } from '@clerk/expo';
 import Constants from 'expo-constants';
 
 import { DeleteAccountRow } from '@/components/delete-account-row';
+import { useReadAloud } from '@/lib/speak';
 import { Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
@@ -23,6 +24,8 @@ export default function SettingsScreen() {
       <Text className="mb-6 px-4 text-3xl font-bold text-neutral-900 dark:text-neutral-50">
         Settings
       </Text>
+
+      <CookingSection />
 
       <Section title="Notifications">
         <ToggleRow
@@ -99,6 +102,25 @@ function ClerkAccountSection() {
         </View>
       </Pressable>
       <DeleteAccountRow />
+    </Section>
+  );
+}
+
+function CookingSection() {
+  const { enabled, setEnabled } = useReadAloud();
+
+  return (
+    <Section title="Cooking">
+      <ToggleRow
+        label="Read steps aloud"
+        hint="Speaks each step as you reach it in cook mode"
+        value={enabled}
+        onChange={setEnabled}
+      />
+      <Note>
+        Voice commands are switched on with the microphone button inside cook mode, so the
+        microphone is never listening unless you ask it to.
+      </Note>
     </Section>
   );
 }

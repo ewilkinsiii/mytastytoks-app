@@ -47,6 +47,16 @@
         {
           "photosPermission": "MyTastyToks uses your photos so you can put a picture on a recipe."
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "MyTastyToks listens for cooking commands like \"next\" and \"repeat\".",
+          "speechRecognitionPermission": "MyTastyToks uses speech recognition so you can move through a recipe without touching your phone.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
       ]
     ],
     "experiments": {
