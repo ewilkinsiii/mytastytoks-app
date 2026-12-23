@@ -33,7 +33,16 @@ export default function RecipeScreen() {
         options={{
           title: recipe.title,
           headerBackTitle: 'Back',
-          headerRight: () => <SaveButton id={recipe.id} />,
+          headerRight: () => (
+            <View className="flex-row items-center gap-4">
+              <Link
+                href={{ pathname: '/recipe/edit/[id]', params: { id: recipe.id } }}
+                accessibilityLabel="Edit recipe">
+                <Text className="text-base text-brand">Edit</Text>
+              </Link>
+              <SaveButton id={recipe.id} />
+            </View>
+          ),
         }}
       />
 
@@ -51,9 +60,9 @@ export default function RecipeScreen() {
           </Text>
 
           <View className="mt-4 flex-row flex-wrap gap-2">
-            <Pill label={`${recipe.minutes} min`} glyph="⏱️" />
-            <Pill label={`Serves ${recipe.servings}`} />
-            <Pill label={recipe.difficulty} />
+            {recipe.minutes ? <Pill label={`${recipe.minutes} min`} glyph="⏱️" /> : null}
+            {recipe.servings ? <Pill label={`Serves ${recipe.servings}`} /> : null}
+            {recipe.difficulty ? <Pill label={recipe.difficulty} /> : null}
           </View>
 
           <Link href={{ pathname: '/cook/[id]', params: { id: recipe.id } }} asChild>
@@ -61,7 +70,7 @@ export default function RecipeScreen() {
               accessibilityRole="button"
               className="mt-6 items-center rounded-xl bg-brand py-4 active:opacity-80">
               <Text className="text-base font-semibold text-white">
-                Start cooking · {recipe.steps.length} steps
+                Start cooking · {recipe.steps.length} {recipe.steps.length === 1 ? 'step' : 'steps'}
               </Text>
             </Pressable>
           </Link>

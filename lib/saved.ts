@@ -1,74 +1,152 @@
 /**
- * Saved recipes, stored on the device.
+ * Saved recipes.
  *
- * Deliberately local-only for now. When accounts exist, keep this API and make
- * the implementation write through to the backend, so the screens never change.
+ * Backed by the API's bookmarks when EXPO_PUBLIC_API_URL is set, so saving
+ * follows the account across devices and matches the website. Falls back to
+ * device storage when running on the bundled sample recipes.
+ *
+ * Screens use the same hooks either way.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 
+import {
+  getRecipes,
+  listBookmarks,
+  setBookmarked,
+  USING_SAMPLE_CONTENT,
+} from '@/lib/content';
+import type { Recipe } from '@/lib/types';
+
 const KEY = 'mytastytoks.saved.v1';
 
-/** Module-level subscribers, so every mounted screen updates on a toggle. */
-let cache: string[] | null = null;
-const listeners = new Set<(ids: string[]) => void>();
+type Store = {
+  ids: string[];
+  loaded: boolean;
+  /** Bumped on every change so lists refetch. */
+  version: number;
+};
 
-function emit(ids: string[]) {
-  cache = ids;
-  for (const fn of listeners) fn(ids);
+let store: Store = { ids: [], loaded: false, version: 0 };
+let loading: Promise<void> | null = null;
+const listeners = new Set<(s: Store) => void>();
+
+function emit(next: Partial<Store>) {
+  store = { ...store, ...next };
+  for (const fn of listeners) fn(store);
 }
 
-async function read(): Promise<string[]> {
-  if (cache) return cache;
-  try {
-    const raw = await AsyncStorage.getItem(KEY);
-    cache = raw ? (JSON.parse(raw) as string[]) : [];
-  } catch {
-    cache = [];
-  }
-  return cache;
+/** Loads once per app run; callers after the first await the same promise. */
+function ensureLoaded(): Promise<void> {
+  if (store.loaded) return Promise.resolve();
+  if (loading) return loading;
+
+  loading = (async () => {
+    try {
+      if (USING_SAMPLE_CONTENT) {
+        const raw = await AsyncStorage.getItem(KEY);
+        emit({ ids: raw ? (JSON.parse(raw) as string[]) : [], loaded: true });
+      } else {
+        const recipes = await listBookmarks();
+        emit({ ids: recipes.map((r) => r.id), loaded: true });
+      }
+    } catch {
+      // Treat an unreachable server as "nothing saved yet" rather than failing
+      // the whole screen; the next toggle or refetch will correct it.
+      emit({ ids: [], loaded: true });
+    } finally {
+      loading = null;
+    }
+  })();
+
+  return loading;
 }
 
-async function write(ids: string[]) {
-  emit(ids);
+async function persistLocal(ids: string[]) {
   try {
     await AsyncStorage.setItem(KEY, JSON.stringify(ids));
   } catch {
-    // Storage failures are not worth interrupting cooking over.
+    // Non-fatal: the list is still correct for this session.
   }
 }
 
+/**
+ * Flips the saved state, updating the UI first and rolling back if the server
+ * rejects it. Returns the state it settled on.
+ */
 export async function toggleSaved(id: string): Promise<boolean> {
-  const ids = await read();
-  const isSaved = ids.includes(id);
-  // Newest first, so the Saved tab reads as a history.
-  await write(isSaved ? ids.filter((x) => x !== id) : [id, ...ids]);
-  return !isSaved;
+  await ensureLoaded();
+
+  const before = store.ids;
+  const wasSaved = before.includes(id);
+  const after = wasSaved ? before.filter((x) => x !== id) : [id, ...before];
+
+  emit({ ids: after, version: store.version + 1 });
+
+  try {
+    if (USING_SAMPLE_CONTENT) await persistLocal(after);
+    else await setBookmarked(id, !wasSaved);
+    return !wasSaved;
+  } catch (e) {
+    emit({ ids: before, version: store.version + 1 });
+    throw e;
+  }
+}
+
+function useStore() {
+  const [snapshot, setSnapshot] = useState(store);
+
+  useEffect(() => {
+    listeners.add(setSnapshot);
+    ensureLoaded();
+    return () => {
+      listeners.delete(setSnapshot);
+    };
+  }, []);
+
+  return snapshot;
 }
 
 /** Every saved id, newest first. */
 export function useSavedIds() {
-  const [ids, setIds] = useState<string[] | null>(cache);
-
-  useEffect(() => {
-    let active = true;
-    listeners.add(setIds);
-    read().then((v) => {
-      if (active) setIds(v);
-    });
-    return () => {
-      active = false;
-      listeners.delete(setIds);
-    };
-  }, []);
-
-  return { ids: ids ?? [], loading: ids === null };
+  const { ids, loaded } = useStore();
+  return { ids, loading: !loaded };
 }
 
 /** Saved state for one recipe, plus a toggle. */
 export function useSaved(id: string) {
-  const { ids, loading } = useSavedIds();
+  const { ids, loaded } = useStore();
   const toggle = useCallback(() => toggleSaved(id), [id]);
-  return { saved: ids.includes(id), toggle, loading };
+  return { saved: ids.includes(id), toggle, loading: !loaded };
+}
+
+/**
+ * The saved recipes themselves. Against the API this is one request that
+ * returns full rows; on sample content it resolves ids against the seed.
+ */
+export function useSavedRecipes() {
+  const { ids, loaded, version } = useStore();
+  const [recipes, setRecipes] = useState<Recipe[] | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+
+  const idsKey = ids.join(',');
+
+  useEffect(() => {
+    if (!loaded) return;
+    let active = true;
+
+    const run = USING_SAMPLE_CONTENT ? getRecipes(ids) : listBookmarks();
+    run
+      .then((r) => active && (setRecipes(r), setError(null)))
+      .catch((e: Error) => active && (setRecipes([]), setError(e)));
+
+    return () => {
+      active = false;
+    };
+    // idsKey keeps the sample path in step; version covers server toggles.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, version, idsKey]);
+
+  return { recipes: recipes ?? [], loading: !loaded || recipes === null, error };
 }

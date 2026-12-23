@@ -14,7 +14,9 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
       <Link href={{ pathname: '/recipe/[id]', params: { id: recipe.id } }} asChild>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${recipe.title}. ${recipe.minutes} minutes, serves ${recipe.servings}.`}
+          accessibilityLabel={
+            recipe.minutes ? `${recipe.title}. ${recipe.minutes} minutes.` : recipe.title
+          }
           className="active:opacity-80">
           <RecipeThumb recipe={recipe} height={200} />
 
@@ -25,8 +27,8 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
             <Text className="text-sm text-neutral-500 dark:text-neutral-400">{recipe.blurb}</Text>
 
             <View className="mt-2 flex-row flex-wrap gap-2">
-              <Pill label={`${recipe.minutes} min`} glyph="⏱️" />
-              <Pill label={`Serves ${recipe.servings}`} />
+              {recipe.minutes ? <Pill label={`${recipe.minutes} min`} glyph="⏱️" /> : null}
+              {recipe.servings ? <Pill label={`Serves ${recipe.servings}`} /> : null}
               {recipe.tags.slice(0, 2).map((t) => (
                 <Pill key={t} label={t.replace(/-/g, ' ')} />
               ))}
