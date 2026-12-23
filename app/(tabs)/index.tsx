@@ -27,7 +27,7 @@ export default function FeedScreen() {
               MyTastyToks
             </Text>
             <Text className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              {loading ? 'Loading…' : `${data?.length ?? 0} recipes`}
+              {loading ? 'Loading…' : `${data?.length ?? 0} ${data?.length === 1 ? 'recipe' : 'recipes'}`}
             </Text>
             {USING_SAMPLE_CONTENT ? <SampleContentNotice /> : null}
           </View>

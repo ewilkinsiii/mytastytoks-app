@@ -59,11 +59,12 @@ export default function RootLayout() {
 function Gate() {
   const { isLoaded, isSignedIn, getToken } = useAuth();
 
-  // Hand the content layer a way to fetch a fresh token per request.
-  useEffect(() => {
-    setTokenGetter(isSignedIn ? () => getToken() : null);
-    return () => setTokenGetter(null);
-  }, [isSignedIn, getToken]);
+  // Wired during render, NOT in an effect. React runs child effects before
+  // parent ones, so an effect here would leave the first screen's request
+  // unauthenticated: the feed fires before the getter exists and 401s, while
+  // tabs opened later succeed. Assignment is idempotent, so re-renders and
+  // StrictMode's double render are harmless.
+  setTokenGetter(isSignedIn ? () => getToken() : null);
 
   if (!isLoaded) {
     return (
