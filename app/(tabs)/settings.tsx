@@ -2,6 +2,7 @@ import { useAuth, useUser } from '@clerk/expo';
 import Constants from 'expo-constants';
 
 import { DeleteAccountRow } from '@/components/delete-account-row';
+import { TokenUsage } from '@/components/token-usage';
 import { useReadAloud } from '@/lib/speak';
 import { Linking, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +25,10 @@ export default function SettingsScreen() {
       <Text className="mb-6 px-4 text-3xl font-bold text-neutral-900 dark:text-neutral-50">
         Settings
       </Text>
+
+      <Section title="AI extractions">
+        <TokenUsage />
+      </Section>
 
       <CookingSection />
 

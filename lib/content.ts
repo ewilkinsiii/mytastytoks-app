@@ -356,6 +356,51 @@ export async function deleteAccount(): Promise<void> {
   if (!res.ok) throw new Error(`Account deletion failed (${res.status}).`);
 }
 
+/**
+ * The AI extraction allowance.
+ *
+ * GET /api/auth/tokens returns what is left and when the count last reset. The
+ * server resets to 300 once the calendar month changes, and each TikTok
+ * extraction costs 5 (server/lib/token-wrapper.ts).
+ */
+export type TokenUsage = {
+  remaining: number;
+  lastReset: Date | null;
+  /** When the allowance next refills: the first of the month after lastReset. */
+  nextReset: Date | null;
+};
+
+/** Tokens taken by one AI recipe extraction. */
+export const TOKENS_PER_EXTRACTION = 5;
+
+/** What a monthly reset restores. */
+export const MONTHLY_TOKENS = 300;
+
+export async function getTokenUsage(): Promise<TokenUsage> {
+  if (!API_URL) throw new Error('getTokenUsage requires EXPO_PUBLIC_API_URL');
+
+  const data = await fromApi<{ tokensRemaining: number; tokensLastReset: string | null }>(
+    '/auth/tokens',
+  );
+
+  const lastReset = data.tokensLastReset ? new Date(data.tokensLastReset) : null;
+  const valid = lastReset && !Number.isNaN(lastReset.getTime()) ? lastReset : null;
+
+  return {
+    remaining: data.tokensRemaining ?? 0,
+    lastReset: valid,
+    // The server refills once the month number differs, so the next refill is
+    // the first day of the month after the one the count last reset in.
+    //
+    // Worked out in UTC: the timestamp is midnight UTC on the 1st, which local
+    // getters read as the last day of the PREVIOUS month anywhere west of
+    // Greenwich, putting the refill date a month early.
+    nextReset: valid
+      ? new Date(Date.UTC(valid.getUTCFullYear(), valid.getUTCMonth() + 1, 1))
+      : null,
+  };
+}
+
 /** Derived from whatever tags the content actually uses, so it never goes stale. */
 export async function listCategories(): Promise<Category[]> {
   const all = await listRecipes();
