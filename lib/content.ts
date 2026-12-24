@@ -13,9 +13,9 @@
  */
 
 import seed from '@/data/recipes.json';
-import type { ApiRecipe } from '@/lib/api-types';
+import type { ApiMeal, ApiRecipe } from '@/lib/api-types';
 import { appendImage, type PickedImage } from '@/lib/image';
-import type { Category, Difficulty, Ingredient, Recipe } from '@/lib/types';
+import type { Category, Difficulty, Ingredient, Meal, Recipe } from '@/lib/types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 
@@ -98,6 +98,103 @@ async function fromApi<T>(path: string, params?: Record<string, string | undefin
   }
 
   return (await res.json()) as T;
+}
+
+async function jsonApi<T>(
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  if (!API_URL) throw new Error(`${path} requires EXPO_PUBLIC_API_URL`);
+
+  const token = getToken ? await getToken() : null;
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+
+  if (res.status === 401) throw new NotAuthorizedError();
+
+  let payload: { message?: string; code?: string } | null = null;
+  try {
+    payload = await res.clone().json();
+  } catch {
+    payload = null;
+  }
+
+  if (!res.ok) {
+    throw new ApiError(payload?.message ?? `${path} returned ${res.status}`, res.status, payload?.code);
+  }
+
+  return (payload ?? {}) as T;
+}
+
+// ---------------------------------------------------------------------------
+// Meals: a titled, ordered set of recipes
+// ---------------------------------------------------------------------------
+
+export async function listMeals(): Promise<Meal[]> {
+  if (!API_URL) throw new Error('listMeals requires EXPO_PUBLIC_API_URL');
+  const rows = await fromApi<ApiMeal[]>('/meals');
+  return rows.map(toMeal);
+}
+
+export async function getMeal(id: string): Promise<Meal> {
+  if (!API_URL) throw new Error('getMeal requires EXPO_PUBLIC_API_URL');
+  return toMeal(await fromApi<ApiMeal>(`/meals/${encodeURIComponent(id)}`));
+}
+
+/** Returns the new meal, which has no recipes on it yet. */
+export async function createMeal(title: string, description?: string): Promise<Meal> {
+  const row = await jsonApi<ApiMeal>('POST', '/meals', {
+    title: title.trim(),
+    description: description?.trim() || undefined,
+  });
+  return toMeal({ ...row, recipes: row.recipes ?? [] });
+}
+
+export async function updateMeal(id: string, title: string, description?: string): Promise<void> {
+  await jsonApi('PUT', `/meals/${encodeURIComponent(id)}`, {
+    title: title.trim(),
+    description: description?.trim() || undefined,
+  });
+}
+
+export async function deleteMeal(id: string): Promise<void> {
+  await jsonApi('DELETE', `/meals/${encodeURIComponent(id)}`);
+}
+
+/** recipeId must be the numeric id: the server parses it straight into SQL. */
+export async function addRecipeToMeal(
+  mealId: string,
+  recipeId: string,
+  order?: number,
+): Promise<void> {
+  await jsonApi('POST', `/meals/${encodeURIComponent(mealId)}/recipes`, {
+    recipeId: Number(recipeId),
+    ...(order === undefined ? {} : { order }),
+  });
+}
+
+export async function removeRecipeFromMeal(mealId: string, recipeId: string): Promise<void> {
+  await jsonApi(
+    'DELETE',
+    `/meals/${encodeURIComponent(mealId)}/recipes/${encodeURIComponent(recipeId)}`,
+  );
+}
+
+function toMeal(m: ApiMeal): Meal {
+  return {
+    id: String(m.id),
+    title: m.title,
+    description: m.description?.trim() || undefined,
+    recipes: (m.recipes ?? []).map(toRecipe),
+  };
 }
 
 async function postApi<T>(path: string, body: unknown): Promise<T> {

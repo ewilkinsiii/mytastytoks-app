@@ -45,3 +45,11 @@ export type Category = {
   /** Emoji used as the category glyph; replace with artwork when you have it. */
   glyph: string;
 };
+
+/** A titled, ordered collection of recipes: a menu. */
+export type Meal = {
+  id: string;
+  title: string;
+  description?: string;
+  recipes: Recipe[];
+};

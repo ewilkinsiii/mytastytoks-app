@@ -30,3 +30,14 @@ export type ApiRecipe = {
   userId: string;
   createdAt: string | null;
 };
+
+/** What /api/meals returns: the meal row plus its recipes, in order. */
+export type ApiMeal = {
+  id: number;
+  title: string;
+  description: string | null;
+  userId: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+  recipes: ApiRecipe[];
+};
