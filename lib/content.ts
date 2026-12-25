@@ -13,7 +13,12 @@
  */
 
 import seed from '@/data/recipes.json';
-import type { ApiCalendarEntry, ApiMeal, ApiRecipe } from '@/lib/api-types';
+import type {
+  ApiCalendarEntry,
+  ApiMeal,
+  ApiRecipe,
+  ApiShoppingItem,
+} from '@/lib/api-types';
 import { appendImage, type PickedImage } from '@/lib/image';
 import type {
   CalendarEntry,
@@ -23,6 +28,7 @@ import type {
   Meal,
   MealType,
   Recipe,
+  ShoppingItem,
 } from '@/lib/types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
@@ -232,6 +238,54 @@ export async function addCalendarEntry(entry: NewCalendarEntry): Promise<void> {
 
 export async function deleteCalendarEntry(id: string): Promise<void> {
   await jsonApi('DELETE', `/meal-calendar/${encodeURIComponent(id)}`);
+}
+
+// ---------------------------------------------------------------------------
+// Shopping list
+// ---------------------------------------------------------------------------
+
+export async function listShoppingItems(): Promise<ShoppingItem[]> {
+  if (!API_URL) throw new Error('listShoppingItems requires EXPO_PUBLIC_API_URL');
+  const rows = await fromApi<ApiShoppingItem[]>('/shopping-list');
+  return rows.map(toShoppingItem);
+}
+
+export type NewShoppingItem = {
+  ingredient: string;
+  quantity?: string;
+  category: string;
+  fromRecipeId?: string;
+  notes?: string;
+};
+
+export async function addShoppingItem(item: NewShoppingItem): Promise<ShoppingItem> {
+  const row = await jsonApi<ApiShoppingItem>('POST', '/shopping-list', {
+    ingredient: item.ingredient.trim(),
+    ...(item.quantity?.trim() ? { quantity: item.quantity.trim() } : {}),
+    category: item.category,
+    priority: 'medium',
+    ...(item.fromRecipeId ? { fromRecipeId: Number(item.fromRecipeId) } : {}),
+    ...(item.notes?.trim() ? { notes: item.notes.trim() } : {}),
+  });
+  return toShoppingItem(row);
+}
+
+export async function toggleShoppingItem(id: string): Promise<void> {
+  await jsonApi('PATCH', `/shopping-list/${encodeURIComponent(id)}/toggle`);
+}
+
+export async function deleteShoppingItem(id: string): Promise<void> {
+  await jsonApi('DELETE', `/shopping-list/${encodeURIComponent(id)}`);
+}
+
+function toShoppingItem(i: ApiShoppingItem): ShoppingItem {
+  return {
+    id: String(i.id),
+    ingredient: i.ingredient,
+    quantity: i.quantity?.trim() || undefined,
+    category: i.category,
+    done: Boolean(i.isCompleted),
+  };
 }
 
 function toCalendarEntry(e: ApiCalendarEntry): CalendarEntry {
@@ -604,7 +658,9 @@ function toDifficulty(value: string | null): Difficulty | undefined {
 }
 
 const UNITS =
-  '(?:g|kg|mg|ml|l|tbsp|tbs|tsp|cups?|oz|lb|lbs|cloves?|slices?|cans?|packs?|pinch(?:es)?|handfuls?|sprigs?|bunch(?:es)?)';
+  '(?:g|kg|mg|ml|l|tbsp|tbs|tsp|cups?|oz|lb|lbs|cloves?|slices?|cans?|tins?|jars?|packs?|' +
+  'heads?|bulbs?|sticks?|sheets?|rashers?|fillets?|punnets?|' +
+  'pinch(?:es)?|handfuls?|sprigs?|bunch(?:es)?)';
 
 /**
  * The API stores an ingredient as one string ("200 g plain flour"). The UI

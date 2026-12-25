@@ -58,3 +58,17 @@ export type ApiCalendarEntry = {
   recipe?: ApiRecipe;
   meal?: ApiMeal;
 };
+
+export type ApiShoppingItem = {
+  id: number;
+  userId: string;
+  ingredient: string;
+  quantity: string | null;
+  category: string;
+  priority: string | null;
+  isCompleted: boolean | null;
+  fromRecipeId: number | null;
+  notes: string | null;
+  addedAt: string | null;
+  completedAt: string | null;
+};

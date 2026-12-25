@@ -68,3 +68,11 @@ export type CalendarEntry = {
   recipe?: Recipe;
   meal?: Meal;
 };
+
+export type ShoppingItem = {
+  id: string;
+  ingredient: string;
+  quantity?: string;
+  category: string;
+  done: boolean;
+};

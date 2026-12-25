@@ -91,6 +91,17 @@ export function MealCalendar() {
         </Pressable>
       </View>
 
+      {(data?.length ?? 0) > 0 ? (
+        <Link href={{ pathname: '/shopping-list/build/[start]', params: { start } }} asChild>
+          <Pressable
+            accessibilityRole="button"
+            className="mx-4 mb-3 flex-row items-center justify-center gap-2 rounded-xl border border-brand py-2.5 active:opacity-70">
+            <Ionicons name="basket-outline" size={17} style={{ color: '#E2562B' }} />
+            <Text className="text-sm font-semibold text-brand">Build a shopping list</Text>
+          </Pressable>
+        </Link>
+      ) : null}
+
       {error ? (
         <Text className="px-4 pb-2 text-sm text-red-600 dark:text-red-400">{error.message}</Text>
       ) : null}

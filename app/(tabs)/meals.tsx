@@ -1,5 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MealCalendar } from '@/components/meal-calendar';
@@ -20,7 +22,18 @@ export default function PlanScreen() {
   return (
     <View className="flex-1 bg-white dark:bg-neutral-950">
       <View style={{ paddingTop: insets.top + 8 }} className="px-4 pb-3">
-        <Text className="text-3xl font-bold text-neutral-900 dark:text-neutral-50">Meals</Text>
+        <View className="flex-row items-center justify-between">
+          <Text className="text-3xl font-bold text-neutral-900 dark:text-neutral-50">Meals</Text>
+
+          <Link href="/shopping-list" asChild>
+            <Pressable
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Shopping list">
+              <Ionicons name="basket-outline" size={24} style={{ color: '#E2562B' }} />
+            </Pressable>
+          </Link>
+        </View>
 
         <View className="mt-3 flex-row gap-2">
           <TogglePill

@@ -87,6 +87,8 @@ function AppStack() {
       <Stack.Screen name="meal/[id]" options={{ title: '' }} />
       <Stack.Screen name="meal/add-recipe/[id]" options={{ title: 'Add a recipe' }} />
       <Stack.Screen name="calendar/add/[date]" options={{ title: 'Plan a meal' }} />
+      <Stack.Screen name="shopping-list/index" options={{ title: 'Shopping list' }} />
+      <Stack.Screen name="shopping-list/build/[start]" options={{ title: 'Build a list' }} />
       <Stack.Screen
         name="cook/[id]"
         options={{ headerShown: false, presentation: 'fullScreenModal' }}
