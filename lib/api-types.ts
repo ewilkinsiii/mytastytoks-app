@@ -41,3 +41,20 @@ export type ApiMeal = {
   updatedAt: string | null;
   recipes: ApiRecipe[];
 };
+
+/** A scheduled slot: one recipe or one meal, on a date, at a meal type. */
+export type ApiCalendarEntry = {
+  id: number;
+  userId: string;
+  recipeId: number | null;
+  mealId: number | null;
+  /** YYYY-MM-DD */
+  date: string;
+  mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
+  servings: number;
+  notes: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  recipe?: ApiRecipe;
+  meal?: ApiMeal;
+};

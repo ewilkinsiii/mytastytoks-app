@@ -13,9 +13,17 @@
  */
 
 import seed from '@/data/recipes.json';
-import type { ApiMeal, ApiRecipe } from '@/lib/api-types';
+import type { ApiCalendarEntry, ApiMeal, ApiRecipe } from '@/lib/api-types';
 import { appendImage, type PickedImage } from '@/lib/image';
-import type { Category, Difficulty, Ingredient, Meal, Recipe } from '@/lib/types';
+import type {
+  CalendarEntry,
+  Category,
+  Difficulty,
+  Ingredient,
+  Meal,
+  MealType,
+  Recipe,
+} from '@/lib/types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 
@@ -186,6 +194,59 @@ export async function removeRecipeFromMeal(mealId: string, recipeId: string): Pr
     'DELETE',
     `/meals/${encodeURIComponent(mealId)}/recipes/${encodeURIComponent(recipeId)}`,
   );
+}
+
+// ---------------------------------------------------------------------------
+// The planner: recipes and meals scheduled against dates
+// ---------------------------------------------------------------------------
+
+export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack', 'dessert'];
+
+/** Both dates are YYYY-MM-DD and both are required: the API 400s without them. */
+export async function listCalendar(startDate: string, endDate: string): Promise<CalendarEntry[]> {
+  if (!API_URL) throw new Error('listCalendar requires EXPO_PUBLIC_API_URL');
+  const rows = await fromApi<ApiCalendarEntry[]>('/meal-calendar', { startDate, endDate });
+  return rows.map(toCalendarEntry);
+}
+
+export type NewCalendarEntry = {
+  date: string;
+  mealType: MealType;
+  servings: number;
+  notes?: string;
+  /** Exactly one of these: the schema refuses an entry with neither. */
+  recipeId?: string;
+  mealId?: string;
+};
+
+export async function addCalendarEntry(entry: NewCalendarEntry): Promise<void> {
+  await jsonApi('POST', '/meal-calendar', {
+    date: entry.date,
+    mealType: entry.mealType,
+    servings: Math.max(1, entry.servings),
+    ...(entry.notes?.trim() ? { notes: entry.notes.trim() } : {}),
+    ...(entry.recipeId ? { recipeId: Number(entry.recipeId) } : {}),
+    ...(entry.mealId ? { mealId: Number(entry.mealId) } : {}),
+  });
+}
+
+export async function deleteCalendarEntry(id: string): Promise<void> {
+  await jsonApi('DELETE', `/meal-calendar/${encodeURIComponent(id)}`);
+}
+
+function toCalendarEntry(e: ApiCalendarEntry): CalendarEntry {
+  return {
+    id: String(e.id),
+    // The column is a DATE, so it arrives as YYYY-MM-DD with no time. Trim any
+    // timestamp the driver may append rather than parsing it into a Date,
+    // which would shift the day in any timezone behind UTC.
+    date: e.date.slice(0, 10),
+    mealType: e.mealType,
+    servings: e.servings ?? 1,
+    notes: e.notes?.trim() || undefined,
+    recipe: e.recipe ? toRecipe(e.recipe) : undefined,
+    meal: e.meal ? toMeal(e.meal) : undefined,
+  };
 }
 
 function toMeal(m: ApiMeal): Meal {

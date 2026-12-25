@@ -53,3 +53,18 @@ export type Meal = {
   description?: string;
   recipes: Recipe[];
 };
+
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
+
+/** One scheduled slot in the planner. */
+export type CalendarEntry = {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  mealType: MealType;
+  servings: number;
+  notes?: string;
+  /** Exactly one of these is set. */
+  recipe?: Recipe;
+  meal?: Meal;
+};
