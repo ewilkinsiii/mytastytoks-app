@@ -76,3 +76,12 @@ export type ShoppingItem = {
   category: string;
   done: boolean;
 };
+
+export type PantryItem = {
+  id: string;
+  ingredient: string;
+  category: string;
+  quantity?: string;
+  notes?: string;
+  isLow: boolean;
+};

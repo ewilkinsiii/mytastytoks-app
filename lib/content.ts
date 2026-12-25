@@ -17,6 +17,8 @@ import type {
   ApiCalendarEntry,
   ApiMeal,
   ApiRecipe,
+  ApiPantryItem,
+  ApiProductInfo,
   ApiShoppingItem,
 } from '@/lib/api-types';
 import { appendImage, type PickedImage } from '@/lib/image';
@@ -27,6 +29,7 @@ import type {
   Ingredient,
   Meal,
   MealType,
+  PantryItem,
   Recipe,
   ShoppingItem,
 } from '@/lib/types';
@@ -238,6 +241,68 @@ export async function addCalendarEntry(entry: NewCalendarEntry): Promise<void> {
 
 export async function deleteCalendarEntry(id: string): Promise<void> {
   await jsonApi('DELETE', `/meal-calendar/${encodeURIComponent(id)}`);
+}
+
+// ---------------------------------------------------------------------------
+// Pantry
+// ---------------------------------------------------------------------------
+
+export async function listPantry(): Promise<PantryItem[]> {
+  if (!API_URL) throw new Error('listPantry requires EXPO_PUBLIC_API_URL');
+  const rows = await fromApi<ApiPantryItem[]>('/pantry');
+  return rows.map(toPantryItem);
+}
+
+export type NewPantryItem = {
+  ingredient: string;
+  category: string;
+  quantity?: string;
+  notes?: string;
+  isLow?: boolean;
+};
+
+export async function addPantryItem(item: NewPantryItem): Promise<PantryItem> {
+  const row = await jsonApi<ApiPantryItem>('POST', '/pantry', {
+    ingredient: item.ingredient.trim(),
+    category: item.category,
+    ...(item.quantity?.trim() ? { quantity: item.quantity.trim() } : {}),
+    ...(item.notes?.trim() ? { notes: item.notes.trim() } : {}),
+    isLow: Boolean(item.isLow),
+  });
+  return toPantryItem(row);
+}
+
+export async function updatePantryItem(
+  id: string,
+  patch: Partial<NewPantryItem>,
+): Promise<PantryItem> {
+  const row = await jsonApi<ApiPantryItem>('PUT', `/pantry/${encodeURIComponent(id)}`, patch);
+  return toPantryItem(row);
+}
+
+export async function deletePantryItem(id: string): Promise<void> {
+  await jsonApi('DELETE', `/pantry/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Looks a barcode up through the server, which asks OpenFoodFacts and then a
+ * UPC database. It always answers: an unknown code comes back as
+ * "Product <barcode>" in the "other" category rather than a 404.
+ */
+export async function lookupBarcode(barcode: string): Promise<ApiProductInfo> {
+  if (!API_URL) throw new Error('lookupBarcode requires EXPO_PUBLIC_API_URL');
+  return fromApi<ApiProductInfo>(`/pantry/barcode/${encodeURIComponent(barcode)}`);
+}
+
+function toPantryItem(i: ApiPantryItem): PantryItem {
+  return {
+    id: String(i.id),
+    ingredient: i.ingredient,
+    category: i.category,
+    quantity: i.quantity?.trim() || undefined,
+    notes: i.notes?.trim() || undefined,
+    isLow: Boolean(i.isLow),
+  };
 }
 
 // ---------------------------------------------------------------------------

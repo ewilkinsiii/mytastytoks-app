@@ -25,14 +25,22 @@ export default function PlanScreen() {
         <View className="flex-row items-center justify-between">
           <Text className="text-3xl font-bold text-neutral-900 dark:text-neutral-50">Meals</Text>
 
-          <Link href="/shopping-list" asChild>
+          <View className="flex-row items-center gap-5">
+            <Link href="/pantry" asChild>
+              <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel="Pantry">
+                <Ionicons name="file-tray-stacked-outline" size={24} style={{ color: '#E2562B' }} />
+              </Pressable>
+            </Link>
+
+            <Link href="/shopping-list" asChild>
             <Pressable
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Shopping list">
               <Ionicons name="basket-outline" size={24} style={{ color: '#E2562B' }} />
-            </Pressable>
-          </Link>
+              </Pressable>
+            </Link>
+          </View>
         </View>
 
         <View className="mt-3 flex-row gap-2">

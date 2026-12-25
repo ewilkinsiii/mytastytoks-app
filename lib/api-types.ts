@@ -72,3 +72,26 @@ export type ApiShoppingItem = {
   addedAt: string | null;
   completedAt: string | null;
 };
+
+export type ApiPantryItem = {
+  id: number;
+  userId: string;
+  ingredient: string;
+  category: string;
+  quantity: string | null;
+  unit: string | null;
+  expiryDate: string | null;
+  isLow: boolean | null;
+  notes: string | null;
+  addedAt: string | null;
+  lastUpdated: string | null;
+};
+
+/** What GET /api/pantry/barcode/:barcode returns. */
+export type ApiProductInfo = {
+  name: string;
+  brand?: string;
+  category: string;
+  description?: string;
+  imageUrl?: string;
+};

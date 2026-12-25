@@ -57,6 +57,13 @@
             "com.google.android.googlequicksearchbox"
           ]
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "MyTastyToks uses the camera to read barcodes when you stock the pantry.",
+          "recordAudioAndroid": false
+        }
       ]
     ],
     "experiments": {
