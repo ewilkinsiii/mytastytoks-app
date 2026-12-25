@@ -72,12 +72,15 @@ export function MealCalendar() {
           onPress={() => setWeekStart((w) => addDays(w, -7))}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Previous week">
+          accessibilityLabel="Previous week"
+          testID="meals-week-previous">
           <Ionicons name="chevron-back" size={22} style={{ color: '#9BA1A6' }} />
         </Pressable>
 
         <Pressable onPress={() => setWeekStart(startOfWeek(new Date()))} accessibilityRole="button">
-          <Text className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
+          <Text
+            testID="meals-week-label"
+            className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
             {weekLabel(weekStart)}
           </Text>
         </Pressable>
@@ -86,7 +89,8 @@ export function MealCalendar() {
           onPress={() => setWeekStart((w) => addDays(w, 7))}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Next week">
+          accessibilityLabel="Next week"
+          testID="meals-week-next">
           <Ionicons name="chevron-forward" size={22} style={{ color: '#9BA1A6' }} />
         </Pressable>
       </View>

@@ -1,0 +1,21 @@
+# The same screen with the camera refused: it should explain itself and
+# still offer a way to add the item, rather than a dead viewfinder.
+appId: com.mytastytoks.app
+tags:
+  - pantry
+  - camera
+---
+- launchApp:
+    permissions:
+      camera: deny
+
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-pantry.yaml
+
+- tapOn:
+    id: "pantry-scan"
+- extendedWaitUntil:
+    visible: "Camera access is off"
+    timeout: 10000
+- assertVisible: "MyTastyToks needs the camera to read a barcode."
+- assertNotVisible: "Point the camera at the barcode"

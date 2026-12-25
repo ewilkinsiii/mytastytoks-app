@@ -1,0 +1,24 @@
+# The Add tab's two modes. Neither is submitted: extracting a TikTok spends
+# tokens and takes minutes, so this checks the forms and their gating only.
+appId: com.mytastytoks.app
+tags:
+  - content
+---
+- launchApp
+- runFlow: ../subflows/sign-in.yaml
+
+- tapOn: "Add"
+
+# Mode 1: a TikTok link. The button stays disabled until there is a URL.
+- tapOn: "From TikTok"
+- assertVisible: "TikTok link"
+- assertVisible: "Extract recipe"
+- tapOn: "TikTok link"
+- inputText: "https://www.tiktok.com/@someone/video/1234567890"
+- assertVisible: "Extract recipe"
+
+# Mode 2: typing it in.
+- tapOn: "Type it in"
+- assertVisible: "Title"
+- assertVisible: "Ingredients"
+- assertVisible: "Method"

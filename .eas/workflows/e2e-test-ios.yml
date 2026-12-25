@@ -1,0 +1,31 @@
+name: E2E tests (iOS)
+
+on:
+  pull_request:
+    branches:
+      - '*'
+
+jobs:
+  build:
+    name: Build for the simulator
+    type: build
+    params:
+      platform: ios
+      profile: e2e-test
+
+  maestro:
+    name: Run the Maestro flows
+    needs: [build]
+    type: maestro
+    params:
+      build_id: ${{ needs.build.outputs.build_id }}
+      flow_path:
+        - .maestro/flows/01-sign-in.yaml
+        - .maestro/flows/02-recipes.yaml
+        - .maestro/flows/03-add-recipe.yaml
+        - .maestro/flows/04-meals-and-calendar.yaml
+        - .maestro/flows/05-shopping-list.yaml
+        - .maestro/flows/06-pantry.yaml
+        - .maestro/flows/07-pantry-scanner.yaml
+        - .maestro/flows/08-pantry-scanner-denied.yaml
+        - .maestro/flows/09-settings.yaml

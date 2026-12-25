@@ -27,7 +27,11 @@ export default function PlanScreen() {
 
           <View className="flex-row items-center gap-5">
             <Link href="/pantry" asChild>
-              <Pressable hitSlop={10} accessibilityRole="button" accessibilityLabel="Pantry">
+              <Pressable
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel="Pantry"
+                testID="meals-pantry">
                 <Ionicons name="file-tray-stacked-outline" size={24} style={{ color: '#E2562B' }} />
               </Pressable>
             </Link>
@@ -36,7 +40,8 @@ export default function PlanScreen() {
             <Pressable
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Shopping list">
+              accessibilityLabel="Shopping list"
+              testID="meals-shopping-list">
               <Ionicons name="basket-outline" size={24} style={{ color: '#E2562B' }} />
               </Pressable>
             </Link>

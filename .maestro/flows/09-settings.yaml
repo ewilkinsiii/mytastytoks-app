@@ -1,0 +1,20 @@
+# Settings: the signed-in identity, the read-aloud switch and token usage.
+appId: com.mytastytoks.app
+tags:
+  - settings
+---
+- launchApp
+- runFlow: ../subflows/sign-in.yaml
+
+- tapOn: "Settings"
+- assertVisible: "Signed in as"
+- assertVisible: ${EMAIL}
+- assertVisible: "Read steps aloud"
+- assertVisible: "Sign out"
+
+# The destructive row is present but deliberately not tapped: this suite
+# runs against a real account.
+- scrollUntilVisible:
+    element:
+      text: "Delete account"
+    direction: DOWN

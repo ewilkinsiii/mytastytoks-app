@@ -119,6 +119,7 @@ export default function ShoppingListScreen() {
           onSubmitEditing={addTyped}
           returnKeyType="done"
           accessibilityLabel="Add an item"
+          testID="shopping-add-field"
           className="flex-1 rounded-xl bg-neutral-100 px-4 py-3 text-base text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50"
         />
         <Pressable
@@ -126,7 +127,8 @@ export default function ShoppingListScreen() {
           disabled={!draft.trim() || adding}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Add to the list">
+          accessibilityLabel="Add to the list"
+          testID="shopping-add-submit">
           <Ionicons
             name="add-circle"
             size={30}
@@ -200,7 +202,8 @@ export default function ShoppingListScreen() {
                   hitSlop={8}
                   disabled={busy === item.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove ${item.ingredient}`}>
+                  accessibilityLabel={`Remove ${item.ingredient}`}
+                  testID={`shopping-remove-${item.ingredient}`}>
                   {busy === item.id ? (
                     <ActivityIndicator />
                   ) : (

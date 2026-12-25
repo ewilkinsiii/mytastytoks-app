@@ -43,6 +43,7 @@ export default function RecipesScreen() {
           clearButtonMode="while-editing"
           returnKeyType="search"
           accessibilityLabel="Search recipes"
+          testID="recipes-search"
           className="mt-4 rounded-xl bg-neutral-100 px-4 py-3 text-base text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50"
         />
 

@@ -1,0 +1,30 @@
+# Shared config for every flow here.
+#   maestro test .maestro                          the whole suite, in order
+#   maestro test .maestro/flows/06-pantry.yaml     one flow
+#   maestro test .maestro --include-tags pantry    one area
+appId: com.mytastytoks.app
+
+flows:
+  - flows/*.yaml
+
+env:
+  # A Clerk test address: anything carrying the +clerk_test subaddress skips
+  # the real email and verifies with the fixed code below. That works on a
+  # development instance, where Test mode is on by default.
+  # Override for another account: maestro test .maestro -e EMAIL=you+clerk_test@...
+  EMAIL: maestro+clerk_test@mytastytoks.com
+  CODE: "424242"
+
+executionOrder:
+  # Sign-in first, since the rest assume an account that can reach the API.
+  continueOnFailure: false
+  flowsOrder:
+    - 01-sign-in
+    - 02-recipes
+    - 03-add-recipe
+    - 04-meals-and-calendar
+    - 05-shopping-list
+    - 06-pantry
+    - 07-pantry-scanner
+    - 08-pantry-scanner-denied
+    - 09-settings

@@ -1,0 +1,61 @@
+# Stocking the pantry by hand, and clearing up afterwards.
+appId: com.mytastytoks.app
+tags:
+  - pantry
+---
+- launchApp
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-pantry.yaml
+
+- assertVisible:
+    id: "pantry-scan"
+- assertVisible:
+    id: "pantry-add"
+
+- tapOn:
+    id: "pantry-add"
+- assertVisible: "Add to the pantry"
+
+- tapOn:
+    id: "pantry-field-item"
+- inputText: "Maestro test lentils"
+- tapOn:
+    id: "pantry-field-quantity"
+- inputText: "1 bag"
+- tapOn:
+    id: "pantry-add-submit"
+
+# Back on the list, under a category the app guessed for it.
+- extendedWaitUntil:
+    visible: "Maestro test lentils"
+    timeout: 15000
+- assertVisible: "1 bag"
+
+# Search finds it, and a miss says so.
+- tapOn:
+    id: "pantry-search"
+- inputText: "lentils"
+- assertVisible: "Maestro test lentils"
+- eraseText
+- inputText: "zzzzqqq"
+- assertVisible: "Nothing matched that."
+- eraseText
+
+# Flag it low, then unflag it.
+- tapOn:
+    id: "pantry-low-Maestro test lentils"
+- extendedWaitUntil:
+    visible: "1 bag · running low"
+    timeout: 10000
+- tapOn:
+    id: "pantry-low-Maestro test lentils"
+- extendedWaitUntil:
+    notVisible: "1 bag · running low"
+    timeout: 10000
+
+# Clean up, so a second run starts where this one did.
+- tapOn:
+    id: "pantry-remove-Maestro test lentils"
+- extendedWaitUntil:
+    notVisible: "Maestro test lentils"
+    timeout: 10000

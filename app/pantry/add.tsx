@@ -69,6 +69,7 @@ export default function AddPantryItemScreen() {
 
         <Field
           label="Item"
+          testID="pantry-field-item"
           value={ingredient}
           onChangeText={setIngredient}
           placeholder="Plain flour"
@@ -90,6 +91,7 @@ export default function AddPantryItemScreen() {
 
         <Field
           label="How much (optional)"
+          testID="pantry-field-quantity"
           value={quantity}
           onChangeText={setQuantity}
           placeholder="500 g, 2 tins, half a bag"
@@ -114,6 +116,7 @@ export default function AddPantryItemScreen() {
           onPress={submit}
           disabled={!ready || busy}
           accessibilityRole="button"
+          testID="pantry-add-submit"
           className={`mt-6 flex-row items-center justify-center gap-2 rounded-xl bg-brand py-4 ${
             !ready || busy ? 'opacity-40' : 'active:opacity-80'
           }`}>

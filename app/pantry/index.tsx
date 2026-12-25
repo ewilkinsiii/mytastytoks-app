@@ -66,6 +66,7 @@ export default function PantryScreen() {
           <Link href="/pantry/scan" asChild>
             <Pressable
               accessibilityRole="button"
+              testID="pantry-scan"
               className="flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-brand py-3 active:opacity-80">
               <Ionicons name="barcode-outline" size={18} style={{ color: '#fff' }} />
               <Text className="text-sm font-semibold text-white">Scan</Text>
@@ -75,6 +76,7 @@ export default function PantryScreen() {
           <Link href="/pantry/add" asChild>
             <Pressable
               accessibilityRole="button"
+              testID="pantry-add"
               className="flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-brand py-3 active:opacity-70">
               <Ionicons name="add" size={18} style={{ color: '#E2562B' }} />
               <Text className="text-sm font-semibold text-brand">Add by hand</Text>
@@ -91,6 +93,7 @@ export default function PantryScreen() {
             autoCorrect={false}
             clearButtonMode="while-editing"
             accessibilityLabel="Search the pantry"
+            testID="pantry-search"
             className="rounded-xl bg-neutral-100 px-4 py-3 text-base text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50"
           />
         ) : null}
@@ -138,7 +141,8 @@ export default function PantryScreen() {
                   disabled={busy === item.id}
                   accessibilityRole="switch"
                   accessibilityState={{ checked: item.isLow }}
-                  accessibilityLabel={`${item.ingredient}, ${item.isLow ? 'running low' : 'in stock'}`}>
+                  accessibilityLabel={`${item.ingredient}, ${item.isLow ? 'running low' : 'in stock'}`}
+                  testID={`pantry-low-${item.ingredient}`}>
                   <Ionicons
                     name={item.isLow ? 'alert-circle' : 'checkmark-circle-outline'}
                     size={22}
@@ -160,7 +164,8 @@ export default function PantryScreen() {
                   hitSlop={8}
                   disabled={busy === item.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove ${item.ingredient}`}>
+                  accessibilityLabel={`Remove ${item.ingredient}`}
+                  testID={`pantry-remove-${item.ingredient}`}>
                   {busy === item.id ? (
                     <ActivityIndicator />
                   ) : (

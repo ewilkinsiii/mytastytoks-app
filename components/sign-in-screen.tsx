@@ -123,6 +123,7 @@ export function SignInScreen() {
             onSubmitEditing={sendCode}
             returnKeyType="send"
             accessibilityLabel="Email"
+            testID="signin-email"
             className="mt-8 rounded-xl bg-neutral-100 px-4 py-3.5 text-base text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50"
           />
         ) : (
@@ -138,6 +139,7 @@ export function SignInScreen() {
             onSubmitEditing={verifyCode}
             returnKeyType="go"
             accessibilityLabel="Verification code"
+            testID="signin-code"
             className="mt-8 rounded-xl bg-neutral-100 px-4 py-3.5 text-center text-2xl tracking-[8px] text-neutral-900 dark:bg-neutral-900 dark:text-neutral-50"
           />
         )}
@@ -152,6 +154,7 @@ export function SignInScreen() {
           onPress={onEmailStep ? sendCode : verifyCode}
           disabled={!canSubmit}
           accessibilityRole="button"
+          testID="signin-submit"
           className={`mt-6 items-center rounded-xl bg-brand py-4 ${
             canSubmit ? 'active:opacity-80' : 'opacity-40'
           }`}>
