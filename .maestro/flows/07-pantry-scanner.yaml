@@ -1,0 +1,31 @@
+# The barcode scanner. A simulator has no barcode to point a camera at, so
+# this covers the way in, the viewfinder and the way back out — not a scan.
+# Maestro grants every permission by default, so a plain launch is the
+# camera-allowed case.
+appId: com.mytastytoks.app
+tags:
+  - pantry
+  - camera
+---
+- launchApp
+
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/open-pantry.yaml
+
+- tapOn:
+    id: "pantry-scan"
+- extendedWaitUntil:
+    visible: "Scan a barcode"
+    timeout: 10000
+
+# The viewfinder, not the permission wall.
+- assertVisible: "Point the camera at the barcode"
+- assertNotVisible: "Camera access is off"
+
+# The escape hatch lands on the manual form, as the scanner's fallback.
+- tapOn: "Type it in instead"
+- extendedWaitUntil:
+    visible: "Add to the pantry"
+    timeout: 10000
+- assertVisible:
+    id: "pantry-field-item"

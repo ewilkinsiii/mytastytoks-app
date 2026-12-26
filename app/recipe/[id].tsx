@@ -5,11 +5,15 @@ import { Pill } from '@/components/pill';
 import { RecipeThumb } from '@/components/recipe-thumb';
 import { SaveButton } from '@/components/save-button';
 import { useAsync } from '@/hooks/use-async';
+import { useContentVersion } from '@/lib/revalidate';
 import { getRecipe } from '@/lib/content';
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: recipe, loading } = useAsync(() => getRecipe(id), [id]);
+  // Depends on the content version so an edit elsewhere refetches this screen
+  // instead of leaving it on the data it loaded when it mounted.
+  const version = useContentVersion();
+  const { data: recipe, loading } = useAsync(() => getRecipe(id), [id, version]);
 
   if (loading) {
     return (

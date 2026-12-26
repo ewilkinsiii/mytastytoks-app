@@ -45,3 +45,43 @@ export type Category = {
   /** Emoji used as the category glyph; replace with artwork when you have it. */
   glyph: string;
 };
+
+/** A titled, ordered collection of recipes: a menu. */
+export type Meal = {
+  id: string;
+  title: string;
+  description?: string;
+  recipes: Recipe[];
+};
+
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
+
+/** One scheduled slot in the planner. */
+export type CalendarEntry = {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  mealType: MealType;
+  servings: number;
+  notes?: string;
+  /** Exactly one of these is set. */
+  recipe?: Recipe;
+  meal?: Meal;
+};
+
+export type ShoppingItem = {
+  id: string;
+  ingredient: string;
+  quantity?: string;
+  category: string;
+  done: boolean;
+};
+
+export type PantryItem = {
+  id: string;
+  ingredient: string;
+  category: string;
+  quantity?: string;
+  notes?: string;
+  isLow: boolean;
+};

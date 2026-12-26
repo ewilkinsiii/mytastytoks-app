@@ -1,0 +1,30 @@
+# Signs in, unless the app is already showing a signed-in session.
+# Not run on its own: config.yaml only globs flows/.
+appId: com.mytastytoks.app
+---
+- runFlow:
+    when:
+      visible:
+        id: "signin-email"
+    commands:
+      - tapOn:
+          id: "signin-email"
+      - inputText: ${EMAIL}
+      - tapOn:
+          id: "signin-submit"
+
+      # Clerk has to create the attempt before the code field appears.
+      - extendedWaitUntil:
+          visible:
+            id: "signin-code"
+          timeout: 20000
+
+      - tapOn:
+          id: "signin-code"
+      - inputText: ${CODE}
+      - tapOn:
+          id: "signin-submit"
+
+- extendedWaitUntil:
+    visible: "Recipes"
+    timeout: 30000

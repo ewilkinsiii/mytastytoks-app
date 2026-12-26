@@ -13,8 +13,26 @@
  */
 
 import seed from '@/data/recipes.json';
-import type { ApiRecipe } from '@/lib/api-types';
-import type { Category, Difficulty, Ingredient, Recipe } from '@/lib/types';
+import type {
+  ApiCalendarEntry,
+  ApiMeal,
+  ApiRecipe,
+  ApiPantryItem,
+  ApiProductInfo,
+  ApiShoppingItem,
+} from '@/lib/api-types';
+import { appendImage, type PickedImage } from '@/lib/image';
+import type {
+  CalendarEntry,
+  Category,
+  Difficulty,
+  Ingredient,
+  Meal,
+  MealType,
+  PantryItem,
+  Recipe,
+  ShoppingItem,
+} from '@/lib/types';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 
@@ -97,6 +115,266 @@ async function fromApi<T>(path: string, params?: Record<string, string | undefin
   }
 
   return (await res.json()) as T;
+}
+
+async function jsonApi<T>(
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  if (!API_URL) throw new Error(`${path} requires EXPO_PUBLIC_API_URL`);
+
+  const token = getToken ? await getToken() : null;
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+
+  if (res.status === 401) throw new NotAuthorizedError();
+
+  let payload: { message?: string; code?: string } | null = null;
+  try {
+    payload = await res.clone().json();
+  } catch {
+    payload = null;
+  }
+
+  if (!res.ok) {
+    throw new ApiError(payload?.message ?? `${path} returned ${res.status}`, res.status, payload?.code);
+  }
+
+  return (payload ?? {}) as T;
+}
+
+// ---------------------------------------------------------------------------
+// Meals: a titled, ordered set of recipes
+// ---------------------------------------------------------------------------
+
+export async function listMeals(): Promise<Meal[]> {
+  if (!API_URL) throw new Error('listMeals requires EXPO_PUBLIC_API_URL');
+  const rows = await fromApi<ApiMeal[]>('/meals');
+  return rows.map(toMeal);
+}
+
+export async function getMeal(id: string): Promise<Meal> {
+  if (!API_URL) throw new Error('getMeal requires EXPO_PUBLIC_API_URL');
+  return toMeal(await fromApi<ApiMeal>(`/meals/${encodeURIComponent(id)}`));
+}
+
+/** Returns the new meal, which has no recipes on it yet. */
+export async function createMeal(title: string, description?: string): Promise<Meal> {
+  const row = await jsonApi<ApiMeal>('POST', '/meals', {
+    title: title.trim(),
+    description: description?.trim() || undefined,
+  });
+  return toMeal({ ...row, recipes: row.recipes ?? [] });
+}
+
+export async function updateMeal(id: string, title: string, description?: string): Promise<void> {
+  await jsonApi('PUT', `/meals/${encodeURIComponent(id)}`, {
+    title: title.trim(),
+    description: description?.trim() || undefined,
+  });
+}
+
+export async function deleteMeal(id: string): Promise<void> {
+  await jsonApi('DELETE', `/meals/${encodeURIComponent(id)}`);
+}
+
+/** recipeId must be the numeric id: the server parses it straight into SQL. */
+export async function addRecipeToMeal(
+  mealId: string,
+  recipeId: string,
+  order?: number,
+): Promise<void> {
+  await jsonApi('POST', `/meals/${encodeURIComponent(mealId)}/recipes`, {
+    recipeId: Number(recipeId),
+    ...(order === undefined ? {} : { order }),
+  });
+}
+
+export async function removeRecipeFromMeal(mealId: string, recipeId: string): Promise<void> {
+  await jsonApi(
+    'DELETE',
+    `/meals/${encodeURIComponent(mealId)}/recipes/${encodeURIComponent(recipeId)}`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The planner: recipes and meals scheduled against dates
+// ---------------------------------------------------------------------------
+
+export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack', 'dessert'];
+
+/** Both dates are YYYY-MM-DD and both are required: the API 400s without them. */
+export async function listCalendar(startDate: string, endDate: string): Promise<CalendarEntry[]> {
+  if (!API_URL) throw new Error('listCalendar requires EXPO_PUBLIC_API_URL');
+  const rows = await fromApi<ApiCalendarEntry[]>('/meal-calendar', { startDate, endDate });
+  return rows.map(toCalendarEntry);
+}
+
+export type NewCalendarEntry = {
+  date: string;
+  mealType: MealType;
+  servings: number;
+  notes?: string;
+  /** Exactly one of these: the schema refuses an entry with neither. */
+  recipeId?: string;
+  mealId?: string;
+};
+
+export async function addCalendarEntry(entry: NewCalendarEntry): Promise<void> {
+  await jsonApi('POST', '/meal-calendar', {
+    date: entry.date,
+    mealType: entry.mealType,
+    servings: Math.max(1, entry.servings),
+    ...(entry.notes?.trim() ? { notes: entry.notes.trim() } : {}),
+    ...(entry.recipeId ? { recipeId: Number(entry.recipeId) } : {}),
+    ...(entry.mealId ? { mealId: Number(entry.mealId) } : {}),
+  });
+}
+
+export async function deleteCalendarEntry(id: string): Promise<void> {
+  await jsonApi('DELETE', `/meal-calendar/${encodeURIComponent(id)}`);
+}
+
+// ---------------------------------------------------------------------------
+// Pantry
+// ---------------------------------------------------------------------------
+
+export async function listPantry(): Promise<PantryItem[]> {
+  if (!API_URL) throw new Error('listPantry requires EXPO_PUBLIC_API_URL');
+  const rows = await fromApi<ApiPantryItem[]>('/pantry');
+  return rows.map(toPantryItem);
+}
+
+export type NewPantryItem = {
+  ingredient: string;
+  category: string;
+  quantity?: string;
+  notes?: string;
+  isLow?: boolean;
+};
+
+export async function addPantryItem(item: NewPantryItem): Promise<PantryItem> {
+  const row = await jsonApi<ApiPantryItem>('POST', '/pantry', {
+    ingredient: item.ingredient.trim(),
+    category: item.category,
+    ...(item.quantity?.trim() ? { quantity: item.quantity.trim() } : {}),
+    ...(item.notes?.trim() ? { notes: item.notes.trim() } : {}),
+    isLow: Boolean(item.isLow),
+  });
+  return toPantryItem(row);
+}
+
+export async function updatePantryItem(
+  id: string,
+  patch: Partial<NewPantryItem>,
+): Promise<PantryItem> {
+  const row = await jsonApi<ApiPantryItem>('PUT', `/pantry/${encodeURIComponent(id)}`, patch);
+  return toPantryItem(row);
+}
+
+export async function deletePantryItem(id: string): Promise<void> {
+  await jsonApi('DELETE', `/pantry/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Looks a barcode up through the server, which asks OpenFoodFacts and then a
+ * UPC database. It always answers: an unknown code comes back as
+ * "Product <barcode>" in the "other" category rather than a 404.
+ */
+export async function lookupBarcode(barcode: string): Promise<ApiProductInfo> {
+  if (!API_URL) throw new Error('lookupBarcode requires EXPO_PUBLIC_API_URL');
+  return fromApi<ApiProductInfo>(`/pantry/barcode/${encodeURIComponent(barcode)}`);
+}
+
+function toPantryItem(i: ApiPantryItem): PantryItem {
+  return {
+    id: String(i.id),
+    ingredient: i.ingredient,
+    category: i.category,
+    quantity: i.quantity?.trim() || undefined,
+    notes: i.notes?.trim() || undefined,
+    isLow: Boolean(i.isLow),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Shopping list
+// ---------------------------------------------------------------------------
+
+export async function listShoppingItems(): Promise<ShoppingItem[]> {
+  if (!API_URL) throw new Error('listShoppingItems requires EXPO_PUBLIC_API_URL');
+  const rows = await fromApi<ApiShoppingItem[]>('/shopping-list');
+  return rows.map(toShoppingItem);
+}
+
+export type NewShoppingItem = {
+  ingredient: string;
+  quantity?: string;
+  category: string;
+  fromRecipeId?: string;
+  notes?: string;
+};
+
+export async function addShoppingItem(item: NewShoppingItem): Promise<ShoppingItem> {
+  const row = await jsonApi<ApiShoppingItem>('POST', '/shopping-list', {
+    ingredient: item.ingredient.trim(),
+    ...(item.quantity?.trim() ? { quantity: item.quantity.trim() } : {}),
+    category: item.category,
+    priority: 'medium',
+    ...(item.fromRecipeId ? { fromRecipeId: Number(item.fromRecipeId) } : {}),
+    ...(item.notes?.trim() ? { notes: item.notes.trim() } : {}),
+  });
+  return toShoppingItem(row);
+}
+
+export async function toggleShoppingItem(id: string): Promise<void> {
+  await jsonApi('PATCH', `/shopping-list/${encodeURIComponent(id)}/toggle`);
+}
+
+export async function deleteShoppingItem(id: string): Promise<void> {
+  await jsonApi('DELETE', `/shopping-list/${encodeURIComponent(id)}`);
+}
+
+function toShoppingItem(i: ApiShoppingItem): ShoppingItem {
+  return {
+    id: String(i.id),
+    ingredient: i.ingredient,
+    quantity: i.quantity?.trim() || undefined,
+    category: i.category,
+    done: Boolean(i.isCompleted),
+  };
+}
+
+function toCalendarEntry(e: ApiCalendarEntry): CalendarEntry {
+  return {
+    id: String(e.id),
+    // The column is a DATE, so it arrives as YYYY-MM-DD with no time. Trim any
+    // timestamp the driver may append rather than parsing it into a Date,
+    // which would shift the day in any timezone behind UTC.
+    date: e.date.slice(0, 10),
+    mealType: e.mealType,
+    servings: e.servings ?? 1,
+    notes: e.notes?.trim() || undefined,
+    recipe: e.recipe ? toRecipe(e.recipe) : undefined,
+    meal: e.meal ? toMeal(e.meal) : undefined,
+  };
+}
+
+function toMeal(m: ApiMeal): Meal {
+  return {
+    id: String(m.id),
+    title: m.title,
+    description: m.description?.trim() || undefined,
+    recipes: (m.recipes ?? []).map(toRecipe),
+  };
 }
 
 async function postApi<T>(path: string, body: unknown): Promise<T> {
@@ -186,7 +464,11 @@ export async function extractRecipeFromTikTok(
  * The handler guards each field with `if (req.body.x)`, so an empty string is
  * ignored rather than clearing the column. Omitted fields are left alone.
  */
-export async function updateRecipe(id: string, patch: Partial<NewRecipeInput>): Promise<Recipe> {
+export async function updateRecipe(
+  id: string,
+  patch: Partial<NewRecipeInput>,
+  image?: PickedImage,
+): Promise<Recipe> {
   if (!API_URL) throw new Error('updateRecipe requires EXPO_PUBLIC_API_URL');
 
   const form = new FormData();
@@ -199,6 +481,7 @@ export async function updateRecipe(id: string, patch: Partial<NewRecipeInput>): 
   if (patch.ingredients) form.append('ingredients', JSON.stringify(patch.ingredients));
   if (patch.instructions) form.append('instructions', JSON.stringify(patch.instructions));
   if (patch.tags) form.append('tags', JSON.stringify(patch.tags));
+  if (image) await appendImage(form, image);
 
   const token = getToken ? await getToken() : null;
   const res = await fetch(`${API_URL}/recipes/${encodeURIComponent(id)}`, {
@@ -213,7 +496,12 @@ export async function updateRecipe(id: string, patch: Partial<NewRecipeInput>): 
 
   if (res.status === 401) throw new NotAuthorizedError();
   if (res.status === 404) throw new ApiError('That recipe is no longer yours to edit.', 404);
-  if (!res.ok) throw new ApiError(`Update failed (${res.status}).`, res.status);
+  if (!res.ok) {
+    // multer rejects an oversized or wrong-typed file before the handler runs,
+    // and the route turns that into a bare 500.
+    const detail = image ? ' The picture may be too large or an unsupported type.' : '';
+    throw new ApiError(`Update failed (${res.status}).${detail}`, res.status);
+  }
 
   return toRecipe((await res.json()) as ApiRecipe);
 }
@@ -345,6 +633,51 @@ export async function deleteAccount(): Promise<void> {
   if (!res.ok) throw new Error(`Account deletion failed (${res.status}).`);
 }
 
+/**
+ * The AI extraction allowance.
+ *
+ * GET /api/auth/tokens returns what is left and when the count last reset. The
+ * server resets to 300 once the calendar month changes, and each TikTok
+ * extraction costs 5 (server/lib/token-wrapper.ts).
+ */
+export type TokenUsage = {
+  remaining: number;
+  lastReset: Date | null;
+  /** When the allowance next refills: the first of the month after lastReset. */
+  nextReset: Date | null;
+};
+
+/** Tokens taken by one AI recipe extraction. */
+export const TOKENS_PER_EXTRACTION = 5;
+
+/** What a monthly reset restores. */
+export const MONTHLY_TOKENS = 300;
+
+export async function getTokenUsage(): Promise<TokenUsage> {
+  if (!API_URL) throw new Error('getTokenUsage requires EXPO_PUBLIC_API_URL');
+
+  const data = await fromApi<{ tokensRemaining: number; tokensLastReset: string | null }>(
+    '/auth/tokens',
+  );
+
+  const lastReset = data.tokensLastReset ? new Date(data.tokensLastReset) : null;
+  const valid = lastReset && !Number.isNaN(lastReset.getTime()) ? lastReset : null;
+
+  return {
+    remaining: data.tokensRemaining ?? 0,
+    lastReset: valid,
+    // The server refills once the month number differs, so the next refill is
+    // the first day of the month after the one the count last reset in.
+    //
+    // Worked out in UTC: the timestamp is midnight UTC on the 1st, which local
+    // getters read as the last day of the PREVIOUS month anywhere west of
+    // Greenwich, putting the refill date a month early.
+    nextReset: valid
+      ? new Date(Date.UTC(valid.getUTCFullYear(), valid.getUTCMonth() + 1, 1))
+      : null,
+  };
+}
+
 /** Derived from whatever tags the content actually uses, so it never goes stale. */
 export async function listCategories(): Promise<Category[]> {
   const all = await listRecipes();
@@ -390,7 +723,9 @@ function toDifficulty(value: string | null): Difficulty | undefined {
 }
 
 const UNITS =
-  '(?:g|kg|mg|ml|l|tbsp|tbs|tsp|cups?|oz|lb|lbs|cloves?|slices?|cans?|packs?|pinch(?:es)?|handfuls?|sprigs?|bunch(?:es)?)';
+  '(?:g|kg|mg|ml|l|tbsp|tbs|tsp|cups?|oz|lb|lbs|cloves?|slices?|cans?|tins?|jars?|packs?|' +
+  'heads?|bulbs?|sticks?|sheets?|rashers?|fillets?|punnets?|' +
+  'pinch(?:es)?|handfuls?|sprigs?|bunch(?:es)?)';
 
 /**
  * The API stores an ingredient as one string ("200 g plain flour"). The UI

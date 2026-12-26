@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { Field } from '@/components/field';
+import { ImagePickerField } from '@/components/image-picker-field';
 import { LineList } from '@/components/line-list';
 import { TogglePill } from '@/components/pill';
 import { CATEGORIES, ingredientToLine, type CategorySlug, type NewRecipeInput } from '@/lib/content';
+import type { PickedImage } from '@/lib/image';
 import type { Difficulty, Recipe } from '@/lib/types';
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
@@ -24,7 +26,7 @@ export function RecipeForm({
   initial?: Recipe;
   submitLabel: string;
   busyLabel: string;
-  onSubmit: (values: NewRecipeInput) => Promise<void>;
+  onSubmit: (values: NewRecipeInput, image: PickedImage | null) => Promise<void>;
 }) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [description, setDescription] = useState(initial?.blurb ?? '');
@@ -42,6 +44,7 @@ export function RecipeForm({
   const [instructions, setInstructions] = useState<string[]>(
     initial?.steps.length ? initial.steps.map((s) => s.text) : [''],
   );
+  const [image, setImage] = useState<PickedImage | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,16 +62,19 @@ export function RecipeForm({
     setError(null);
 
     try {
-      await onSubmit({
-        title,
-        description,
-        category,
-        ingredients: cleanIngredients,
-        instructions: cleanInstructions,
-        cookTime: Number(cookTime) || undefined,
-        servings: Number(servings) || undefined,
-        difficulty,
-      });
+      await onSubmit(
+        {
+          title,
+          description,
+          category,
+          ingredients: cleanIngredients,
+          instructions: cleanInstructions,
+          cookTime: Number(cookTime) || undefined,
+          servings: Number(servings) || undefined,
+          difficulty,
+        },
+        image,
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.');
     } finally {
@@ -88,6 +94,8 @@ export function RecipeForm({
         placeholder="One line on what makes it good"
         multiline
       />
+
+      <ImagePickerField value={image} existingUrl={initial?.imageUrl} onChange={setImage} />
 
       <View className="mt-4">
         <Text className="mb-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300">

@@ -1,0 +1,30 @@
+# The shopping list, reached from the basket in the Meals header.
+appId: com.mytastytoks.app
+tags:
+  - planning
+---
+- launchApp
+- runFlow: ../subflows/sign-in.yaml
+
+- tapOn: "Meals"
+- tapOn:
+    id: "meals-shopping-list"
+- extendedWaitUntil:
+    visible: "Shopping list"
+    timeout: 10000
+
+# Add a line by hand, tick it, then clear it so the suite leaves no litter.
+- tapOn:
+    id: "shopping-add-field"
+- inputText: "Maestro test item"
+- tapOn:
+    id: "shopping-add-submit"
+- extendedWaitUntil:
+    visible: "Maestro test item"
+    timeout: 10000
+
+- tapOn:
+    id: "shopping-remove-Maestro test item"
+- extendedWaitUntil:
+    notVisible: "Maestro test item"
+    timeout: 10000

@@ -30,3 +30,68 @@ export type ApiRecipe = {
   userId: string;
   createdAt: string | null;
 };
+
+/** What /api/meals returns: the meal row plus its recipes, in order. */
+export type ApiMeal = {
+  id: number;
+  title: string;
+  description: string | null;
+  userId: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+  recipes: ApiRecipe[];
+};
+
+/** A scheduled slot: one recipe or one meal, on a date, at a meal type. */
+export type ApiCalendarEntry = {
+  id: number;
+  userId: string;
+  recipeId: number | null;
+  mealId: number | null;
+  /** YYYY-MM-DD */
+  date: string;
+  mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
+  servings: number;
+  notes: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  recipe?: ApiRecipe;
+  meal?: ApiMeal;
+};
+
+export type ApiShoppingItem = {
+  id: number;
+  userId: string;
+  ingredient: string;
+  quantity: string | null;
+  category: string;
+  priority: string | null;
+  isCompleted: boolean | null;
+  fromRecipeId: number | null;
+  notes: string | null;
+  addedAt: string | null;
+  completedAt: string | null;
+};
+
+export type ApiPantryItem = {
+  id: number;
+  userId: string;
+  ingredient: string;
+  category: string;
+  quantity: string | null;
+  unit: string | null;
+  expiryDate: string | null;
+  isLow: boolean | null;
+  notes: string | null;
+  addedAt: string | null;
+  lastUpdated: string | null;
+};
+
+/** What GET /api/pantry/barcode/:barcode returns. */
+export type ApiProductInfo = {
+  name: string;
+  brand?: string;
+  category: string;
+  description?: string;
+  imageUrl?: string;
+};

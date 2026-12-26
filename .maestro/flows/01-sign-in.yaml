@@ -1,0 +1,38 @@
+# The emailed-code sign-in, from a clean install.
+appId: com.mytastytoks.app
+tags:
+  - auth
+---
+- launchApp:
+    clearState: true
+
+- assertVisible: "Sign in to see your recipes."
+- assertVisible:
+    id: "signin-email"
+
+- tapOn:
+    id: "signin-email"
+- inputText: ${EMAIL}
+- tapOn:
+    id: "signin-submit"
+
+# Second step: the app asks for the code it just emailed.
+- extendedWaitUntil:
+    visible:
+      id: "signin-code"
+    timeout: 20000
+- assertVisible: "We emailed a code to ${EMAIL}."
+
+- tapOn:
+    id: "signin-code"
+- inputText: ${CODE}
+- tapOn:
+    id: "signin-submit"
+
+# Lands on the Recipes tab with the whole tab bar present.
+- extendedWaitUntil:
+    visible: "Recipes"
+    timeout: 30000
+- assertVisible: "Meals"
+- assertVisible: "Saved"
+- assertVisible: "Settings"

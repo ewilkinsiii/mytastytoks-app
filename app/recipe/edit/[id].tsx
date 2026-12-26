@@ -70,8 +70,8 @@ export default function EditRecipeScreen() {
           initial={recipe}
           submitLabel="Save changes"
           busyLabel="Saving…"
-          onSubmit={async (values) => {
-            await updateRecipe(id, values);
+          onSubmit={async (values, image) => {
+            await updateRecipe(id, values, image ?? undefined);
             bumpContent();
             router.back();
           }}

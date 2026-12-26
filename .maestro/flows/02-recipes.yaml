@@ -1,0 +1,27 @@
+# The Recipes tab: the list loads, search filters it, a recipe opens.
+appId: com.mytastytoks.app
+tags:
+  - content
+---
+- launchApp
+- runFlow: ../subflows/sign-in.yaml
+
+- tapOn: "Recipes"
+- assertVisible:
+    id: "recipes-search"
+
+# An empty account is a legitimate state, so only test filtering when
+# there is something to filter.
+- runFlow:
+    when:
+      notVisible: "No recipes yet"
+    commands:
+      - tapOn:
+          id: "recipes-search"
+      - inputText: "zzzzqqq"
+      - extendedWaitUntil:
+          visible: "Nothing matched"
+          timeout: 10000
+      - assertVisible: "Try a different ingredient, or clear the filter above."
+      - eraseText
+      - assertNotVisible: "Nothing matched"

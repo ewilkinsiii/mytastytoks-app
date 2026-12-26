@@ -1,0 +1,9 @@
+# Meals tab -> the tray icon in the header. The pantry has no tab of its own.
+appId: com.mytastytoks.app
+---
+- tapOn: "Meals"
+- tapOn:
+    id: "meals-pantry"
+- extendedWaitUntil:
+    visible: "Pantry"
+    timeout: 10000

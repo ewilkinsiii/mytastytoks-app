@@ -19,6 +19,7 @@ import {
   CATEGORIES,
   createRecipe,
   extractRecipeFromTikTok,
+  updateRecipe,
   USING_SAMPLE_CONTENT,
   type CategorySlug,
 } from '@/lib/content';
@@ -137,8 +138,21 @@ function ManualForm() {
     <RecipeForm
       submitLabel="Save recipe"
       busyLabel="Saving…"
-      onSubmit={async (values) => {
+      onSubmit={async (values, image) => {
         const recipe = await createRecipe(values);
+
+        // POST /api/recipes is JSON only — it has no multer in front of it — so
+        // a picture has to go up as a follow-up PATCH. The recipe is already
+        // saved by then, so a failed upload must not lose the user's typing.
+        if (image) {
+          try {
+            await updateRecipe(recipe.id, {}, image);
+          } catch {
+            // Swallowed on purpose: the recipe exists and can be edited to
+            // add the picture again.
+          }
+        }
+
         bumpContent();
         router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } });
       }}
